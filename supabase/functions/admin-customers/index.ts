@@ -236,7 +236,7 @@ Deno.serve(async (req) => {
         const email = data.email.trim().toLowerCase()
         const { data: result, error } = await adminClient
           .from('insurance_policy_reviews')
-          .select('review_completed, completed_at, id_verification_status, id_document_front_url, id_document_back_url, selfie_photo_url, id_type, payment_method, understanding_statement, ip_address')
+          .select('review_completed, completed_at, id_verification_status, id_type, payment_method, understanding_statement, ip_address')
           .ilike('email', email)
           .single()
 
@@ -248,9 +248,6 @@ Deno.serve(async (req) => {
                 review_completed: false,
                 completed_at: null,
                 id_verification_status: 'not_submitted',
-                id_document_front_url: null,
-                id_document_back_url: null,
-                selfie_photo_url: null,
                 id_type: null,
                 payment_method: null,
                 understanding_statement: null,
@@ -264,6 +261,36 @@ Deno.serve(async (req) => {
           throw error
         }
         return new Response(JSON.stringify({ success: true, review: result }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        })
+      }
+
+      case 'getInsuranceReviewDocuments': {
+        const email = data.email.trim().toLowerCase()
+        const { data: result, error } = await adminClient
+          .from('insurance_policy_reviews')
+          .select('id_document_front_url, id_document_back_url, selfie_photo_url')
+          .ilike('email', email)
+          .single()
+
+        if (error) {
+          if (error.code === 'PGRST116') {
+            return new Response(JSON.stringify({
+              success: true,
+              documents: {
+                id_document_front_url: null,
+                id_document_back_url: null,
+                selfie_photo_url: null
+              }
+            }), {
+              status: 200,
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            })
+          }
+          throw error
+        }
+        return new Response(JSON.stringify({ success: true, documents: result }), {
           status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         })

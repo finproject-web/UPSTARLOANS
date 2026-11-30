@@ -71,6 +71,17 @@ Deno.serve(async (req) => {
 
     if (error) {
       console.error('Supabase insert error:', error)
+      if (error.code === '23505') {
+        const friendly = error.message.includes('user_id')
+          ? 'This User ID is already registered. Please use a different User ID.'
+          : error.message.includes('email')
+          ? 'This email address is already registered.'
+          : 'This application contains duplicate information.'
+        return new Response(JSON.stringify({ error: friendly }), {
+          status: 409,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        })
+      }
       throw error
     }
 

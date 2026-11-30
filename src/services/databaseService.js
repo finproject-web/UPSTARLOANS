@@ -245,13 +245,31 @@ export async function checkInsuranceReviewStatus(email) {
       review_completed: false,
       completed_at: null,
       id_verification_status: 'not_submitted',
-      id_document_front_url: null,
-      id_document_back_url: null,
-      selfie_photo_url: null,
       id_type: null,
       payment_method: null,
       understanding_statement: null,
       ip_address: null
+    }
+  }
+}
+
+/**
+ * Get insurance review documents (ID front/back, selfie) for a customer
+ */
+export async function getInsuranceReviewDocuments(email) {
+  try {
+    const result = await callAdminCustomers('getInsuranceReviewDocuments', { email })
+    return result.documents || {
+      id_document_front_url: null,
+      id_document_back_url: null,
+      selfie_photo_url: null
+    }
+  } catch (error) {
+    console.error('Error getting insurance review documents:', error)
+    return {
+      id_document_front_url: null,
+      id_document_back_url: null,
+      selfie_photo_url: null
     }
   }
 }

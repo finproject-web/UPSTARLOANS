@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, FileText, CheckCircle, Clock, AlertCircle, XCircle, Search, Filter, Edit, Eye, Download, Shield } from 'lucide-react';
 import { LOAN_AGENTS } from '../constants/loanAgents';
-import { fetchAllCustomers, updateCustomerStatus, updateCustomerInDatabase, deleteCustomer, triggerInsuranceReview, checkInsuranceReviewStatus } from '../services/databaseService';
+import { fetchAllCustomers, updateCustomerStatus, updateCustomerInDatabase, deleteCustomer, triggerInsuranceReview, checkInsuranceReviewStatus, getInsuranceReviewDocuments } from '../services/databaseService';
 import { getCustomerKYCDocuments, getLoanAgreement } from '../services/documentService';
 import { downloadInsurancePolicyPDF } from '../utils/insurancePdf';
 
@@ -11,6 +11,8 @@ const InsuranceReviewStatus = ({ email }) => {
   const [status, setStatus] = useState('loading');
   const [reviewData, setReviewData] = useState(null);
   const [showDocuments, setShowDocuments] = useState(false);
+  const [documents, setDocuments] = useState(null);
+  const [documentsLoading, setDocumentsLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedImageTitle, setSelectedImageTitle] = useState('');
 
@@ -27,6 +29,19 @@ const InsuranceReviewStatus = ({ email }) => {
     };
     loadStatus();
   }, [email]);
+
+  useEffect(() => {
+    if (showDocuments && !documents && !documentsLoading) {
+      setDocumentsLoading(true);
+      getInsuranceReviewDocuments(email)
+        .then((docs) => setDocuments(docs))
+        .catch((error) => {
+          console.error('Error loading insurance review documents:', error);
+          setDocuments({ id_document_front_url: null, id_document_back_url: null, selfie_photo_url: null });
+        })
+        .finally(() => setDocumentsLoading(false));
+    }
+  }, [showDocuments, documents, documentsLoading, email]);
 
   const openImage = (url, title) => {
     setSelectedImage(url);
@@ -66,37 +81,38 @@ const InsuranceReviewStatus = ({ email }) => {
             
             <div className="mt-3 border-t pt-2">
               <p className="font-semibold mb-2">ID Documents:</p>
-              {reviewData.id_document_front_url && (
+              {documentsLoading && <p className="text-gray-500 italic">Loading documents...</p>}
+              {!documentsLoading && documents?.id_document_front_url && (
                 <div className="mb-1">
                   <button 
-                    onClick={() => openImage(reviewData.id_document_front_url, 'ID Front')}
+                    onClick={() => openImage(documents.id_document_front_url, 'ID Front')}
                     className="text-blue-600 hover:underline cursor-pointer"
                   >
                     View ID Front
                   </button>
                 </div>
               )}
-              {reviewData.id_document_back_url && (
+              {!documentsLoading && documents?.id_document_back_url && (
                 <div className="mb-1">
                   <button 
-                    onClick={() => openImage(reviewData.id_document_back_url, 'ID Back')}
+                    onClick={() => openImage(documents.id_document_back_url, 'ID Back')}
                     className="text-blue-600 hover:underline cursor-pointer"
                   >
                     View ID Back
                   </button>
                 </div>
               )}
-              {reviewData.selfie_photo_url && (
+              {!documentsLoading && documents?.selfie_photo_url && (
                 <div>
                   <button 
-                    onClick={() => openImage(reviewData.selfie_photo_url, 'Selfie Photo')}
+                    onClick={() => openImage(documents.selfie_photo_url, 'Selfie Photo')}
                     className="text-blue-600 hover:underline cursor-pointer"
                   >
                     View Selfie
                   </button>
                 </div>
               )}
-              {!reviewData.id_document_front_url && !reviewData.id_document_back_url && !reviewData.selfie_photo_url && (
+              {!documentsLoading && documents && !documents.id_document_front_url && !documents.id_document_back_url && !documents.selfie_photo_url && (
                 <p className="text-gray-500 italic">No ID documents uploaded</p>
               )}
             </div>
