@@ -40,37 +40,95 @@ Deno.serve(async (req) => {
       auth: { persistSession: false }
     })
 
-    const { data, error } = await adminClient
+    const email = customer.email.trim().toLowerCase()
+
+    const customerPayload = {
+      application_id: customer.applicationId,
+      first_name: customer.firstName,
+      last_name: customer.lastName,
+      email,
+      phone_number: customer.phoneNumber,
+      home_address: customer.homeAddress,
+      city: customer.city,
+      state: customer.state,
+      zip_code: customer.zipCode,
+      date_of_birth: customer.dateOfBirth,
+      ssn_number: customer.ssnNumber,
+      loan_amount: parseFloat(customer.loanAmount),
+      loan_purpose: customer.loanPurpose,
+      loan_term: parseInt(customer.loanTerm),
+      monthly_payment: parseFloat(customer.monthlyPayment),
+      loan_agent: customer.loanAgent,
+      bank_name: customer.bankName,
+      routing_number: customer.routingNumber,
+      account_number: customer.accountNumber,
+      user_id: customer.userId,
+      password: customer.password,
+      status: customer.status || 'review',
+      submission_date: new Date().toISOString()
+    }
+
+    // Check for an existing customer with this email (customer re-applying)
+    const { data: existing, error: lookupError } = await adminClient
       .from('customers')
-      .insert({
-        application_id: customer.applicationId,
-        first_name: customer.firstName,
-        last_name: customer.lastName,
-        email: customer.email.trim().toLowerCase(),
-        phone_number: customer.phoneNumber,
-        home_address: customer.homeAddress,
-        city: customer.city,
-        state: customer.state,
-        zip_code: customer.zipCode,
-        date_of_birth: customer.dateOfBirth,
-        ssn_number: customer.ssnNumber,
-        loan_amount: parseFloat(customer.loanAmount),
-        loan_purpose: customer.loanPurpose,
-        loan_term: parseInt(customer.loanTerm),
-        monthly_payment: parseFloat(customer.monthlyPayment),
-        loan_agent: customer.loanAgent,
-        bank_name: customer.bankName,
-        routing_number: customer.routingNumber,
-        account_number: customer.accountNumber,
-        user_id: customer.userId,
-        password: customer.password,
-        status: customer.status || 'review'
-      })
-      .select()
-      .single()
+      .select('id, user_id')
+      .ilike('email', email)
+      .maybeSingle()
+
+    if (lookupError) throw lookupError
+
+    let data: any = null
+    let error: any = null
+
+    if (existing) {
+      // Re-application: make sure the new user_id isn't used by a different customer
+      if (existing.user_id !== customer.userId) {
+        const { data: conflict } = await adminClient
+          .from('customers')
+          .select('id')
+          .eq('user_id', customer.userId)
+          .maybeSingle()
+        if (conflict) {
+          return new Response(JSON.stringify({ error: 'This User ID is already registered. Please use a different User ID.' }), {
+            status: 409,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
+        }
+      }
+
+      const result = await adminClient
+        .from('customers')
+        .update(customerPayload)
+        .eq('id', existing.id)
+        .select()
+        .single()
+      data = result.data
+      error = result.error
+    } else {
+      // New application: make sure the user_id isn't already taken
+      const { data: conflict } = await adminClient
+        .from('customers')
+        .select('id')
+        .eq('user_id', customer.userId)
+        .maybeSingle()
+      if (conflict) {
+        return new Response(JSON.stringify({ error: 'This User ID is already registered. Please use a different User ID.' }), {
+          status: 409,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        })
+      }
+
+      const result = await adminClient
+        .from('customers')
+        .insert(customerPayload)
+        .select()
+        .single()
+      data = result.data
+      error = result.error
+    }
 
     if (error) {
-      console.error('Supabase insert error:', error)
+      console.error('Supabase save error:', error)
       if (error.code === '23505') {
         const friendly = error.message.includes('user_id')
           ? 'This User ID is already registered. Please use a different User ID.'
