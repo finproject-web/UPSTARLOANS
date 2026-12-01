@@ -1503,7 +1503,19 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
       // Store in sessionStorage for dashboard access
       sessionStorage.setItem('customerData', JSON.stringify(customerData));
-      
+
+      // Save customer to database via Edge Function so they appear in the admin portal
+      try {
+        const dbResult = await submitApplication(customerData);
+        if (!dbResult?.data?.id) {
+          throw new Error('Application was not saved to the database');
+        }
+        console.log('✅ Customer saved to database:', dbResult.data.id);
+      } catch (dbError) {
+        console.error('❌ Error saving customer to database:', dbError);
+        alert('Your agreement was downloaded, but your application could not be saved. Please try submitting again or contact support.');
+      }
+
       // Save customer data to Google Sheets via Edge Function (hides URL)
       try {
         const googleSheetsData = {
