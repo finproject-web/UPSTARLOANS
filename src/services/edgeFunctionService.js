@@ -110,3 +110,15 @@ export async function callAdminCustomers(action, data = {}, token = null) {
   }
   return result
 }
+
+/**
+ * Call documents edge function for KYC/loan agreement operations.
+ * Pass token for admin access, or customerAuth { email, password } for customer access.
+ */
+export async function callDocuments(action, data = {}, token = null, customerAuth = null) {
+  const result = await callEdgeFunction('documents', { action, data, token, customerAuth })
+  if (!result.success) {
+    throw new Error(result.error || `Documents action ${action} failed`)
+  }
+  return result
+}
