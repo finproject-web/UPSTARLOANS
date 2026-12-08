@@ -15,7 +15,7 @@ Deployed automatically by Vercel on every push to `main`.
 ## Supabase project
 Project ref: `yxseqkbwlxxwxkhslnog`
 Edge Functions: `admin-login`, `admin-customers`, `customer-login`, `get-customers`,
-`submit-application`, `submit-to-sheets`
+`submit-application`, `submit-to-sheets`, `documents`
 
 ### IMPORTANT: ALLOWED_ORIGIN secret
 All edge functions check the request's `Origin` header against the `ALLOWED_ORIGIN` secret
@@ -67,6 +67,12 @@ The actual live email/notification script is **not** any of the `.gs` files in t
   update the live URL.
 
 ## Database gotchas
+Row-Level Security (RLS) is enabled on ALL public tables (`customers`, `admin_notes`,
+`insurance_policy_reviews`, `kyc_documents`, `loan_applications`). The frontend must NOT
+query these tables directly with the anon key - all DB access goes through Edge Functions
+using the service-role key (which bypasses RLS). KYC documents and loan agreements are
+handled by the `documents` edge function; see `src/services/documentService.js`.
+
 The `customers` table has UNIQUE constraints on both `email` and `user_id`. Testing loan
 application submissions with an already-used email or User ID will fail with a `500` and a
 `duplicate key value violates unique constraint` error - this is expected behavior, not a bug.
