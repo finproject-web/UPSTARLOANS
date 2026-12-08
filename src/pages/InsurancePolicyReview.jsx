@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Shield, FileText, CheckCircle, Gavel, CreditCard, ArrowRight, ArrowLeft, CheckCircle2, Download } from 'lucide-react';
 import { saveInsuranceReview } from '../services/databaseService';
 import { insuranceDocumentSections } from '../data/insuranceDocument';
+import { insuranceDocumentSectionsEs } from '../data/insuranceDocumentEs';
+import { isSpanishCustomer } from '../data/spanishCustomers';
 import { downloadInsurancePolicyPDF } from '../utils/insurancePdf';
 
 const InsurancePolicyReview = () => {
@@ -29,8 +31,18 @@ const InsurancePolicyReview = () => {
 
   const totalSteps = 5;
 
-  // Document sections structure - grouped by logical categories
-  const documentSections = insuranceDocumentSections;
+  // Document sections structure - grouped by logical categories.
+  // Spanish version is shown only to customers listed in spanishCustomers.js.
+  const getDocumentSections = () => {
+    try {
+      const stored = sessionStorage.getItem('customerData');
+      if (stored && isSpanishCustomer(JSON.parse(stored))) {
+        return insuranceDocumentSectionsEs;
+      }
+    } catch (e) { /* ignore parse errors */ }
+    return insuranceDocumentSections;
+  };
+  const documentSections = getDocumentSections();
 
   useEffect(() => {
     // Get customer email from session storage

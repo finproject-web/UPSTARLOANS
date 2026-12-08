@@ -1,5 +1,7 @@
 import jsPDF from 'jspdf'
 import { insuranceDocumentSections } from '../data/insuranceDocument'
+import { insuranceDocumentSectionsEs } from '../data/insuranceDocumentEs'
+import { isSpanishCustomer } from '../data/spanishCustomers'
 
 const PAGE_WIDTH = 210 // A4 width in mm
 const PAGE_HEIGHT = 297 // A4 height in mm
@@ -53,12 +55,34 @@ const writeHeading = (pdf, text, yPosition, level = 1) => {
 }
 
 export const downloadInsurancePolicyPDF = (customer = {}) => {
+  const isEs = isSpanishCustomer(customer)
+  const sections = isEs ? insuranceDocumentSectionsEs : insuranceDocumentSections
+  const labels = isEs
+    ? {
+        title: 'Póliza de Seguro de Protección de Pagos',
+        company: 'UpStart Loans',
+        date: 'Fecha',
+        customer: 'Cliente',
+        email: 'Correo electrónico',
+        appId: 'ID de Solicitud',
+        page: 'Página'
+      }
+    : {
+        title: 'Payment Protection Insurance Policy',
+        company: 'UpStart Loans',
+        date: 'Date',
+        customer: 'Customer',
+        email: 'Email',
+        appId: 'Application ID',
+        page: 'Page'
+      }
+
   const pdf = new jsPDF('p', 'mm', 'a4')
   let y = MARGIN
 
   // Header
-  y = writeHeading(pdf, 'Payment Protection Insurance Policy', y, 1)
-  y = writeWrappedText(pdf, 'UpStart Loans', y, {
+  y = writeHeading(pdf, labels.title, y, 1)
+  y = writeWrappedText(pdf, labels.company, y, {
     fontSize: 14,
     fontStyle: 'bold',
     align: 'center',
@@ -66,25 +90,25 @@ export const downloadInsurancePolicyPDF = (customer = {}) => {
     spaceAfter: 4
   })
 
-  const today = new Date().toLocaleDateString('en-US', {
+  const today = new Date().toLocaleDateString(isEs ? 'es-US' : 'en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric'
   })
-  y = writeWrappedText(pdf, `Date: ${today}`, y, { fontSize: 10, spaceAfter: 4 })
+  y = writeWrappedText(pdf, `${labels.date}: ${today}`, y, { fontSize: 10, spaceAfter: 4 })
 
   if (customer.name || customer.email || customer.applicationId) {
     const customerLines = []
-    if (customer.name) customerLines.push(`Customer: ${customer.name}`)
-    if (customer.email) customerLines.push(`Email: ${customer.email}`)
-    if (customer.applicationId) customerLines.push(`Application ID: ${customer.applicationId}`)
+    if (customer.name) customerLines.push(`${labels.customer}: ${customer.name}`)
+    if (customer.email) customerLines.push(`${labels.email}: ${customer.email}`)
+    if (customer.applicationId) customerLines.push(`${labels.appId}: ${customer.applicationId}`)
     y = writeWrappedText(pdf, customerLines.join('\n'), y, { fontSize: 10, spaceAfter: 6 })
   }
 
   y += 4
 
   // Sections
-  insuranceDocumentSections.forEach((section, sectionIndex) => {
+  sections.forEach((section, sectionIndex) => {
     y = writeHeading(pdf, `${sectionIndex + 1}. ${section.title}`, y, 2)
 
     section.points.forEach((point) => {
@@ -111,7 +135,7 @@ export const downloadInsurancePolicyPDF = (customer = {}) => {
     pdf.setFont('helvetica', 'normal')
     pdf.setFontSize(9)
     pdf.setTextColor(120, 120, 120)
-    pdf.text(`Page ${i} of ${pageCount}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 10, { align: 'right' })
+    pdf.text(`${labels.page} ${i} ${isEs ? 'de' : 'of'} ${pageCount}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 10, { align: 'right' })
   }
 
   const filename = customer.applicationId
