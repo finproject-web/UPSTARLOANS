@@ -4,6 +4,7 @@
 export const SPANISH_INSURANCE_CUSTOMERS = [
   'upstarsloans@gmail.com',
   'joselucianomejia@gmail.com',
+  'dilmary1971@icloud.com',
 ];
 
 /**

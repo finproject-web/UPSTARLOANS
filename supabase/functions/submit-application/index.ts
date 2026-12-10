@@ -81,19 +81,36 @@ Deno.serve(async (req) => {
     let error: any = null
 
     if (existing) {
-      // Re-application: make sure the new user_id isn't used by a different customer
+      // Re-application: ensure new user_id is unique if different from existing
       if (existing.user_id !== customer.userId) {
-        const { data: conflict } = await adminClient
-          .from('customers')
-          .select('id')
-          .eq('user_id', customer.userId)
-          .maybeSingle()
-        if (conflict) {
-          return new Response(JSON.stringify({ error: 'This User ID is already registered. Please use a different User ID.' }), {
-            status: 409,
+        let finalUserId = customer.userId
+        let userIdConflict = true
+        let attempts = 0
+
+        while (userIdConflict && attempts < 10) {
+          const { data: conflict } = await adminClient
+            .from('customers')
+            .select('id')
+            .eq('user_id', finalUserId)
+            .maybeSingle()
+
+          if (!conflict) {
+            userIdConflict = false
+          } else {
+            const suffix = Math.floor(Math.random() * 9000 + 1000)
+            finalUserId = `${customer.userId}-${suffix}`
+            attempts++
+          }
+        }
+
+        if (userIdConflict) {
+          return new Response(JSON.stringify({ error: 'Unable to generate unique User ID. Please try again.' }), {
+            status: 500,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
           })
         }
+
+        customerPayload.user_id = finalUserId
       }
 
       const result = await adminClient
@@ -105,18 +122,37 @@ Deno.serve(async (req) => {
       data = result.data
       error = result.error
     } else {
-      // New application: make sure the user_id isn't already taken
-      const { data: conflict } = await adminClient
-        .from('customers')
-        .select('id')
-        .eq('user_id', customer.userId)
-        .maybeSingle()
-      if (conflict) {
-        return new Response(JSON.stringify({ error: 'This User ID is already registered. Please use a different User ID.' }), {
-          status: 409,
+      // New application: ensure user_id is unique by appending suffix if needed
+      let finalUserId = customer.userId
+      let userIdConflict = true
+      let attempts = 0
+
+      while (userIdConflict && attempts < 10) {
+        const { data: conflict } = await adminClient
+          .from('customers')
+          .select('id')
+          .eq('user_id', finalUserId)
+          .maybeSingle()
+
+        if (!conflict) {
+          userIdConflict = false
+        } else {
+          // Append random suffix to make unique
+          const suffix = Math.floor(Math.random() * 9000 + 1000)
+          finalUserId = `${customer.userId}-${suffix}`
+          attempts++
+        }
+      }
+
+      if (userIdConflict) {
+        return new Response(JSON.stringify({ error: 'Unable to generate unique User ID. Please try again.' }), {
+          status: 500,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         })
       }
+
+      // Update payload with final unique user_id
+      customerPayload.user_id = finalUserId
 
       const result = await adminClient
         .from('customers')
