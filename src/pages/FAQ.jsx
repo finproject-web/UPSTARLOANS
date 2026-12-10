@@ -1,51 +1,23 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronUp, HelpCircle, ArrowRight } from 'lucide-react'
+import { useTranslation } from '../i18n/useTranslation'
 
 const FAQ = () => {
+  const { t } = useTranslation()
   const [openIndex, setOpenIndex] = useState(null)
 
   const faqs = [
-    {
-      question: "How does this platform work?",
-      answer: "UpStart Loans is a direct lender providing personal loans and financial services. When you submit your information through our secure form, we review your application and provide you with loan options based on your financial profile. We work directly with you to find the best solution for your needs."
-    },
-    {
-      question: "Will checking options affect my credit score?",
-      answer: "No, exploring financial options through our platform will not affect your credit score. We perform a soft inquiry which has no impact on your credit rating. Only when you decide to proceed with a specific lender and they perform a hard inquiry could it potentially affect your credit score, but this only happens with your explicit consent."
-    },
-    {
-      question: "How long does the process take?",
-      answer: "The initial application through our platform typically takes just 3-5 minutes to complete. After submission, you'll usually receive options within minutes to a few hours, depending on your specific situation and the time of day. The entire process from application to reviewing options can often be completed in under 24 hours."
-    },
-    {
-      question: "Is my information secure?",
-      answer: "Yes, absolutely. We use bank-level 256-bit SSL encryption to protect your personal information. Your data is stored securely and is only shared with verified financial service providers in our network for the purpose of helping you explore available options. We never sell your information to third parties for marketing purposes."
-    },
-    {
-      question: "What happens after I submit my details?",
-      answer: "After you submit your information, our system securely reviews your details and matches you with potential financial service providers from our network. You'll then be able to review any available options, including terms and conditions, interest rates, and repayment terms. You're under no obligation to accept any offer."
-    },
-    {
-      question: "Are there any fees for using this platform?",
-      answer: "No, our platform is completely free for users to use. We don't charge any application fees, subscription fees, or hidden costs. We're compensated by our network partners when you choose to work with them, but this doesn't affect the terms you receive."
-    },
-    {
-      question: "Do you guarantee loan approval?",
-      answer: "No, we don't guarantee approval for any financial products. Approval depends on various factors including your creditworthiness, income, and our lending criteria. We review each application individually and make decisions based on your specific financial situation."
-    },
-    {
-      question: "What types of financial products can I find?",
-      answer: "Our network includes providers offering various financial products such as personal loans, debt consolidation options, credit building programs, and other financial services. The specific products available to you will depend on your location, financial situation, and the providers in our network."
-    },
-    {
-      question: "Can I use the platform if I have bad credit?",
-      answer: "Yes, we work with a diverse network of financial service providers, some of whom specialize in working with individuals who have less-than-perfect credit. While approval is never guaranteed, we encourage you to explore your options as different providers have different criteria."
-    },
-    {
-      question: "How do I contact customer support?",
-      answer: "You can reach our customer support team through the contact page on our website, or by emailing support@upstarsloans.com. We typically respond to inquiries within 24-48 hours during business days. You can also call us at 1-800-UPSTARS during business hours."
-    }
+    { question: t('faq.f1q'), answer: t('faq.f1a') },
+    { question: t('faq.f2q'), answer: t('faq.f2a') },
+    { question: t('faq.f3q'), answer: t('faq.f3a') },
+    { question: t('faq.f4q'), answer: t('faq.f4a') },
+    { question: t('faq.f5q'), answer: t('faq.f5a') },
+    { question: t('faq.f6q'), answer: t('faq.f6a') },
+    { question: t('faq.f7q'), answer: t('faq.f7a') },
+    { question: t('faq.f8q'), answer: t('faq.f8a') },
+    { question: t('faq.f9q'), answer: t('faq.f9a') },
+    { question: t('faq.f10q'), answer: t('faq.f10a') }
   ]
 
   const toggleFAQ = (index) => {
@@ -61,10 +33,10 @@ const FAQ = () => {
             <HelpCircle className="w-10 h-10 text-primary-600" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-            Frequently Asked Questions
+            {t('faq.pageTitle')}
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Find answers to common questions about our platform and how we can help you explore financial options.
+            {t('faq.pageSubtitle')}
           </p>
         </div>
       </section>
@@ -111,18 +83,18 @@ const FAQ = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              Still Have Questions?
+              {t('faq.stillHaveQuestions')}
             </h2>
             <p className="text-xl text-gray-600 mb-8">
-              Can't find the answer you're looking for? Our support team is here to help.
+              {t('faq.supportHelp')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/contact" className="btn-primary text-lg px-8 py-4">
-                Contact Support
+                {t('faq.contactSupport')}
                 <ArrowRight className="ml-2 w-5 h-5 inline" />
               </Link>
               <Link to="/personal-financing" className="btn-secondary text-lg px-8 py-4">
-                Check Your Options
+                {t('faq.checkOptions')}
               </Link>
             </div>
           </div>
@@ -133,25 +105,25 @@ const FAQ = () => {
       <section className="py-20 bg-gray-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
-            Quick Information
+            {t('faq.quickInfo')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="card text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No Credit Impact</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('faq.noCreditImpact')}</h3>
               <p className="text-gray-600">
-                Exploring options through our platform won't affect your credit score
+                {t('faq.noCreditImpactDesc')}
               </p>
             </div>
             <div className="card text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Free to Use</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('faq.freeToUse')}</h3>
               <p className="text-gray-600">
-                Our platform is completely free with no hidden fees or charges
+                {t('faq.freeToUseDesc')}
               </p>
             </div>
             <div className="card text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Secure & Private</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('faq.securePrivate')}</h3>
               <p className="text-gray-600">
-                Your information is protected with bank-level encryption
+                {t('faq.securePrivateDesc')}
               </p>
             </div>
           </div>

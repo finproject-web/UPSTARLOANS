@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { ChevronDown, DollarSign, Menu, X, Calculator, BookOpen, TrendingUp, Users, FileText, Home, Car, CreditCard, Briefcase, Heart, GraduationCap, Building, Newspaper, PieChart, Mic, CheckCircle } from 'lucide-react'
+import { ChevronDown, DollarSign, Menu, X, Calculator, BookOpen, TrendingUp, Users, FileText, Home, Car, CreditCard, Briefcase, Heart, GraduationCap, Building, Newspaper, PieChart, Mic, CheckCircle, Globe } from 'lucide-react'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const Header = () => {
+  const { language, toggleLanguage } = useLanguage()
   const [activeDropdown, setActiveDropdown] = useState(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const timeoutRef = useRef(null)
@@ -285,6 +287,16 @@ const Header = () => {
               </div>
             </div>
 
+            {/* LANGUAGE TOGGLE */}
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center space-x-1 text-gray-900 font-semibold uppercase tracking-wide hover:text-teal-600 transition-colors duration-250"
+              title={language === 'en' ? 'Cambiar a Español' : 'Switch to English'}
+            >
+              <Globe className="w-4 h-4" />
+              <span>{language === 'en' ? 'ES' : 'EN'}</span>
+            </button>
+
             {/* LOG IN */}
             <a href="#" className="text-gray-900 font-semibold uppercase tracking-wide hover:text-teal-600 transition-colors duration-250">
               Log In
@@ -462,6 +474,15 @@ const Header = () => {
               <a href="#" className="block text-gray-900 font-semibold uppercase tracking-wide py-3 border-b border-gray-200">
                 Log In
               </a>
+
+              {/* Language Toggle */}
+              <button
+                onClick={toggleLanguage}
+                className="w-full flex items-center space-x-2 text-gray-900 font-semibold uppercase tracking-wide py-3 border-b border-gray-200"
+              >
+                <Globe className="w-5 h-5" />
+                <span>{language === 'en' ? 'Español' : 'English'}</span>
+              </button>
 
               {/* CTA Button */}
               <div className="mt-6">

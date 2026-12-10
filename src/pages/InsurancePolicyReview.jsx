@@ -6,13 +6,15 @@ import { insuranceDocumentSections } from '../data/insuranceDocument';
 import { insuranceDocumentSectionsEs } from '../data/insuranceDocumentEs';
 import { isSpanishCustomer } from '../data/spanishCustomers';
 import { downloadInsurancePolicyPDF } from '../utils/insurancePdf';
+import { useTranslation } from '../i18n/useTranslation';
 
 const InsurancePolicyReview = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [documentStep, setDocumentStep] = useState(0);
   const [customerEmail, setCustomerEmail] = useState('');
-  const [userIP, setUserIP] = useState('Loading...');
+  const [userIP, setUserIP] = useState(t('common.loading'));
   const [idType, setIdType] = useState('');
   const [idDocumentFront, setIdDocumentFront] = useState(null);
   const [idDocumentBack, setIdDocumentBack] = useState(null);
@@ -60,7 +62,7 @@ const InsurancePolicyReview = () => {
         setUserIP(data.ip);
       })
       .catch(error => {
-        setUserIP('Unable to detect');
+        setUserIP(t('insurance.ipUnableToDetect'));
       });
   }, []);
 
@@ -82,7 +84,7 @@ const InsurancePolicyReview = () => {
     if (agreements.agree1 && agreements.agree2 && agreements.agree3) {
       nextStep();
     } else {
-      alert('Please agree to all terms before continuing.');
+      alert(t('insurance.alertAgreeAll'));
     }
   };
 
@@ -103,13 +105,13 @@ const InsurancePolicyReview = () => {
     const allPointsChecked = currentSection.points.every(point => sectionAcknowledgments[point.id]);
     
     if (!allPointsChecked) {
-      alert('Please check all points in this section before proceeding.');
+      alert(t('insurance.alertCheckAllPoints'));
       return;
     }
     
     // Special validation for final section - require payment method selection
     if (documentStep === documentSections.length - 1 && !selectedPaymentMethod) {
-      alert('Please select your preferred payment method before proceeding.');
+      alert(t('insurance.alertSelectPayment'));
       return;
     }
     
@@ -137,12 +139,12 @@ const InsurancePolicyReview = () => {
 
   const handleSubmit = async () => {
     if (!understandingStatement.trim()) {
-      alert('Please type an understanding statement to confirm.');
+      alert(t('insurance.alertUnderstanding'));
       return;
     }
 
     if (!customerEmail) {
-      alert('Customer email not found. Please log in again.');
+      alert(t('insurance.alertEmailNotFound'));
       navigate('/customer-login');
       return;
     }
@@ -182,7 +184,7 @@ const InsurancePolicyReview = () => {
       setSubmitted(true);
     } catch (error) {
       console.error('Error submitting review:', error);
-      alert('Error submitting review. Please try again.');
+      alert(t('insurance.alertSubmitError'));
       setLoading(false);
     }
   };
@@ -227,11 +229,11 @@ const InsurancePolicyReview = () => {
         ))}
       </div>
       <div className="flex justify-between mt-2 text-xs text-gray-500">
-        <span>Read Policy (Section {documentStep + 1}/{documentSections.length})</span>
-        <span>Agree Terms</span>
-        <span>Legal Consequences</span>
-        <span>ID Proof</span>
-        <span>Confirmation</span>
+        <span>{t('insurance.readPolicy')} ({t('insurance.section')} {documentStep + 1}/{documentSections.length})</span>
+        <span>{t('insurance.agreeTerms')}</span>
+        <span>{t('insurance.legalConsequences')}</span>
+        <span>{t('insurance.idProof')}</span>
+        <span>{t('insurance.confirmation')}</span>
       </div>
     </div>
   );
@@ -244,7 +246,7 @@ const InsurancePolicyReview = () => {
             <div className="flex justify-between items-center h-16">
               <div className="flex items-center">
                 <h1 className="text-xl font-bold text-gray-900">UpStart Loans</h1>
-                <span className="ml-2 text-sm text-gray-500">Insurance Policy Review</span>
+                <span className="ml-2 text-sm text-gray-500">{t('insurance.title')}</span>
               </div>
             </div>
           </div>
@@ -255,15 +257,15 @@ const InsurancePolicyReview = () => {
             <div className="text-green-500 text-6xl mb-4">
               <CheckCircle2 className="w-16 h-16 mx-auto" />
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Insurance Review Completed!</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">{t('insurance.completedTitle')}</h2>
             <p className="text-gray-600 mb-6">
-              Your insurance policy review has been successfully submitted. The admin will be notified.
+              {t('insurance.completedMessage')}
             </p>
             <button
               onClick={() => navigate('/customer-dashboard')}
               className="bg-orange-500 text-black py-3 px-8 rounded-lg font-semibold hover:bg-orange-600 transition"
             >
-              Return to Dashboard
+              {t('insurance.returnDashboard')}
             </button>
           </div>
         </main>
@@ -278,11 +280,11 @@ const InsurancePolicyReview = () => {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <h1 className="text-xl font-bold text-gray-900">UpStart Loans</h1>
-              <span className="ml-2 text-sm text-gray-500">Insurance Policy Review</span>
+              <span className="ml-2 text-sm text-gray-500">{t('insurance.title')}</span>
             </div>
             <span className="text-gray-500 text-sm flex items-center">
               <Shield className="w-4 h-4 mr-2" />
-              Secure Review Process
+              {t('insurance.secureReview')}
             </span>
           </div>
         </div>
@@ -296,19 +298,19 @@ const InsurancePolicyReview = () => {
           <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
               <FileText className="w-6 h-6 mr-2 text-orange-500" />
-              Step 1: Understanding Payment Protection Insurance
+              {t('insurance.step1Title')}
             </h2>
 
             <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4 mb-6">
               <div className="flex items-start">
                 <Shield className="w-5 h-5 text-blue-500 mr-3 mt-0.5" />
                 <div>
-                  <p className="text-gray-900 text-sm font-medium mb-1">Why Are You Here?</p>
+                  <p className="text-gray-900 text-sm font-medium mb-1">{t('insurance.whyHere')}</p>
                   <p className="text-gray-700 text-sm mb-3">
-                    Based on your profile, we require Payment Protection Insurance to protect your loan and help you build a better financial future. Please read each section carefully and check all points before proceeding.
+                    {t('insurance.whyHereBody')}
                   </p>
                   <p className="text-gray-600 text-xs">
-                    Progress: Section {documentStep + 1} of {documentSections.length}
+                    {t('insurance.progress')}: {t('insurance.section')} {documentStep + 1} {t('insurance.of')} {documentSections.length}
                   </p>
                 </div>
               </div>
@@ -320,14 +322,14 @@ const InsurancePolicyReview = () => {
                 className="bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center text-sm"
               >
                 <Download className="w-4 h-4 mr-2" />
-                Download Insurance Policy PDF
+                {t('insurance.downloadPdf')}
               </button>
             </div>
 
             {/* Progress Bar */}
             <div className="mb-6">
               <div className="flex justify-between text-xs text-gray-500 mb-2">
-                <span>Reading Progress</span>
+                <span>{t('insurance.readingProgress')}</span>
                 <span>{Math.round(((documentStep + 1) / documentSections.length) * 100)}%</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
@@ -349,7 +351,7 @@ const InsurancePolicyReview = () => {
                     {documentSections[documentStep].title}
                   </h3>
                   <p className="text-gray-600 text-sm">
-                    Please read and check all points below to proceed
+                    {t('insurance.readCheckPoints')}
                   </p>
                 </div>
               </div>
@@ -379,7 +381,7 @@ const InsurancePolicyReview = () => {
                 <div className="ml-14 mt-6 bg-orange-50 border-2 border-orange-200 rounded-lg p-4">
                   <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                     <CreditCard className="w-5 h-5 mr-2 text-orange-500" />
-                    Select Your Preferred Payment Method
+                    {t('insurance.selectPaymentMethod')}
                   </h4>
                   <div className="space-y-3">
                     <label className="flex items-start space-x-3 cursor-pointer bg-white p-3 rounded-lg border border-gray-200 hover:border-orange-300 transition">
@@ -392,8 +394,8 @@ const InsurancePolicyReview = () => {
                         className="mt-1 w-5 h-5 text-orange-500 focus:ring-orange-500"
                       />
                       <div className="flex-1">
-                        <h5 className="text-sm font-semibold text-gray-900 mb-1">Cash App Transfer</h5>
-                        <p className="text-gray-600 text-xs">Available if you have used Cash App for 3+ months</p>
+                        <h5 className="text-sm font-semibold text-gray-900 mb-1">{t('insurance.cashApp')}</h5>
+                        <p className="text-gray-600 text-xs">{t('insurance.cashAppDesc')}</p>
                       </div>
                     </label>
                     <label className="flex items-start space-x-3 cursor-pointer bg-white p-3 rounded-lg border border-gray-200 hover:border-orange-300 transition">
@@ -406,8 +408,8 @@ const InsurancePolicyReview = () => {
                         className="mt-1 w-5 h-5 text-orange-500 focus:ring-orange-500"
                       />
                       <div className="flex-1">
-                        <h5 className="text-sm font-semibold text-gray-900 mb-1">Government Store Barcode Payment</h5>
-                        <p className="text-gray-600 text-xs">Available for all customers</p>
+                        <h5 className="text-sm font-semibold text-gray-900 mb-1">{t('insurance.barcode')}</h5>
+                        <p className="text-gray-600 text-xs">{t('insurance.barcodeDesc')}</p>
                       </div>
                     </label>
                   </div>
@@ -415,7 +417,7 @@ const InsurancePolicyReview = () => {
                     <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
                       <p className="text-green-800 text-sm flex items-center">
                         <CheckCircle className="w-4 h-4 mr-2" />
-                        You selected: {selectedPaymentMethod === 'cashapp' ? 'Cash App Transfer' : 'Government Store Barcode Payment'}
+                        {t('insurance.youSelected')} {selectedPaymentMethod === 'cashapp' ? t('insurance.cashApp') : t('insurance.barcode')}
                       </p>
                     </div>
                   )}
@@ -429,11 +431,11 @@ const InsurancePolicyReview = () => {
                 <div className="flex items-center">
                   <CheckCircle className="w-5 h-5 mr-2 text-orange-500" />
                   <span className="text-sm font-medium text-gray-900">
-                    Section Progress: {getCurrentSectionProgress()} points checked
+                    {t('insurance.sectionProgress')}: {getCurrentSectionProgress()} {t('insurance.pointsChecked')}
                   </span>
                 </div>
                 <div className="text-xs text-gray-500">
-                  Must check all points to continue
+                  {t('insurance.mustCheckAll')}
                 </div>
               </div>
             </div>
@@ -446,7 +448,7 @@ const InsurancePolicyReview = () => {
                 className="bg-gray-200 text-gray-700 py-3 px-6 rounded-lg font-semibold hover:bg-gray-300 transition flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Previous Section
+                {t('insurance.previousSection')}
               </button>
               <button
                 onClick={handleNextSection}
@@ -455,11 +457,11 @@ const InsurancePolicyReview = () => {
                 {documentStep >= documentSections.length - 1 ? (
                   <>
                     <CheckCircle className="w-5 h-5 mr-2" />
-                    Complete Reading - Proceed to Next Step
+                    {t('insurance.completeReading')}
                   </>
                 ) : (
                   <>
-                    Next Section ({documentStep + 2}/{documentSections.length})
+                    {t('insurance.nextSection')} ({documentStep + 2}/{documentSections.length})
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </>
                 )}
@@ -468,7 +470,7 @@ const InsurancePolicyReview = () => {
 
             {/* Document Overview */}
             <div className="bg-gray-50 rounded-lg p-4 mt-6">
-              <h4 className="text-sm font-semibold text-gray-900 mb-3">Document Overview</h4>
+              <h4 className="text-sm font-semibold text-gray-900 mb-3">{t('insurance.docOverview')}</h4>
               <div className="grid grid-cols-9 gap-2">
                 {documentSections.map((section, index) => (
                   <div
@@ -485,8 +487,8 @@ const InsurancePolicyReview = () => {
                 ))}
               </div>
               <div className="flex justify-between mt-2 text-xs text-gray-500">
-                <span>Section 1</span>
-                <span>Section {documentSections.length}</span>
+                <span>{t('insurance.section')} 1</span>
+                <span>{t('insurance.section')} {documentSections.length}</span>
               </div>
             </div>
           </div>
@@ -497,7 +499,7 @@ const InsurancePolicyReview = () => {
           <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
               <CheckCircle className="w-6 h-6 mr-2 text-orange-500" />
-              Step 2: Agree to Terms
+              {t('insurance.step2Title')}
             </h2>
 
             <div className="space-y-4 mb-6">
@@ -509,7 +511,7 @@ const InsurancePolicyReview = () => {
                   className="mt-1 w-5 h-5 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
                 />
                 <span className="text-gray-700 text-sm">
-                  I have read and understood the Payment Protection Insurance Policy
+                  {t('insurance.agree1')}
                 </span>
               </label>
               <label className="flex items-start space-x-3 cursor-pointer">
@@ -520,7 +522,7 @@ const InsurancePolicyReview = () => {
                   className="mt-1 w-5 h-5 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
                 />
                 <span className="text-gray-700 text-sm">
-                  I agree to the terms and conditions outlined in the policy
+                  {t('insurance.agree2')}
                 </span>
               </label>
               <label className="flex items-start space-x-3 cursor-pointer">
@@ -531,7 +533,7 @@ const InsurancePolicyReview = () => {
                   className="mt-1 w-5 h-5 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
                 />
                 <span className="text-gray-700 text-sm">
-                  I understand the legal consequences of providing false information
+                  {t('insurance.agree3')}
                 </span>
               </label>
             </div>
@@ -542,13 +544,13 @@ const InsurancePolicyReview = () => {
                 className="bg-gray-200 text-gray-700 py-3 px-8 rounded-lg font-semibold hover:bg-gray-300 transition flex items-center"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Previous
+                {t('common.previous')}
               </button>
               <button
                 onClick={checkAgreements}
                 className="bg-orange-500 text-black py-3 px-8 rounded-lg font-semibold hover:bg-orange-600 transition flex items-center"
               >
-                Continue
+                {t('common.continue')}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </button>
             </div>
@@ -560,39 +562,39 @@ const InsurancePolicyReview = () => {
           <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
               <Gavel className="w-6 h-6 mr-2 text-orange-500" />
-              Step 3: Legal Consequences
+              {t('insurance.step3Title')}
             </h2>
 
             <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4 mb-6">
-              <h3 className="text-red-600 font-semibold mb-2">IMPORTANT LEGAL NOTICE</h3>
+              <h3 className="text-red-600 font-semibold mb-2">{t('insurance.legalNotice')}</h3>
               <p className="text-gray-900 text-sm">
-                Please read the following legal consequences carefully before proceeding.
+                {t('insurance.legalNoticeBody')}
               </p>
             </div>
 
             <div className="space-y-4 text-gray-700 text-sm">
               <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="text-orange-500 font-semibold mb-2">Fraudulent Claims</h4>
+                <h4 className="text-orange-500 font-semibold mb-2">{t('insurance.fraudTitle')}</h4>
                 <p>
-                  Making false statements or fraudulent claims may result in criminal prosecution under federal law.
+                  {t('insurance.fraudBody')}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="text-orange-500 font-semibold mb-2">Policy Cancellation</h4>
+                <h4 className="text-orange-500 font-semibold mb-2">{t('insurance.cancelTitle')}</h4>
                 <p>
-                  Your policy may be immediately cancelled if any information provided is found to be false or misleading.
+                  {t('insurance.cancelBody')}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="text-orange-500 font-semibold mb-2">Legal Action</h4>
+                <h4 className="text-orange-500 font-semibold mb-2">{t('insurance.actionTitle')}</h4>
                 <p>
-                  The company reserves the right to take legal action to recover any payments made under false pretenses.
+                  {t('insurance.actionBody')}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="text-orange-500 font-semibold mb-2">Credit Impact</h4>
+                <h4 className="text-orange-500 font-semibold mb-2">{t('insurance.creditTitle')}</h4>
                 <p>
-                  Fraudulent activity may be reported to credit bureaus and could negatively impact your credit score.
+                  {t('insurance.creditBody')}
                 </p>
               </div>
             </div>
@@ -603,13 +605,13 @@ const InsurancePolicyReview = () => {
                 className="bg-gray-200 text-gray-700 py-3 px-8 rounded-lg font-semibold hover:bg-gray-300 transition flex items-center"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Previous
+                {t('common.previous')}
               </button>
               <button
                 onClick={nextStep}
                 className="bg-orange-500 text-black py-3 px-8 rounded-lg font-semibold hover:bg-orange-600 transition flex items-center"
               >
-                I Understand the Consequences
+                {t('insurance.understandConsequences')}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </button>
             </div>
@@ -621,33 +623,33 @@ const InsurancePolicyReview = () => {
           <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
               <CreditCard className="w-6 h-6 mr-2 text-orange-500" />
-              Step 4: Identity Verification
+              {t('insurance.step4Title')}
             </h2>
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
               <p className="text-blue-700 text-sm flex items-center">
                 <Shield className="w-4 h-4 mr-2" />
-                Identity verification is optional but recommended for enhanced security.
+                {t('insurance.idOptional')}
               </p>
             </div>
 
             <div className="mb-6">
-              <label className="block text-gray-700 text-sm font-medium mb-2">Select Your ID Type</label>
+              <label className="block text-gray-700 text-sm font-medium mb-2">{t('insurance.selectIdType')}</label>
               <select
                 value={idType}
                 onChange={(e) => setIdType(e.target.value)}
                 className="w-full bg-white border border-gray-300 rounded-lg text-gray-900 p-3 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
               >
-                <option value="">Select ID Type</option>
-                <option value="driver_license">Driver's License</option>
-                <option value="passport">Passport</option>
-                <option value="state_id">State ID</option>
-                <option value="national_id">National ID Card</option>
+                <option value="">{t('insurance.idTypePlaceholder')}</option>
+                <option value="driver_license">{t('insurance.idDriverLicense')}</option>
+                <option value="passport">{t('insurance.idPassport')}</option>
+                <option value="state_id">{t('insurance.idStateId')}</option>
+                <option value="national_id">{t('insurance.idNationalId')}</option>
               </select>
             </div>
 
             <div className="mb-6">
-              <label className="block text-gray-700 text-sm font-medium mb-2">Upload ID Document - Front</label>
+              <label className="block text-gray-700 text-sm font-medium mb-2">{t('insurance.uploadIdFront')}</label>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-orange-500 transition cursor-pointer">
                 <input
                   type="file"
@@ -659,15 +661,15 @@ const InsurancePolicyReview = () => {
                 <label htmlFor="idDocumentFront" className="cursor-pointer">
                   <CreditCard className="w-12 h-12 mx-auto text-gray-400 mb-2" />
                   <p className="text-gray-600 text-sm mb-1">
-                    {idDocumentFront ? idDocumentFront.name : 'Click to upload or drag and drop'}
+                    {idDocumentFront ? idDocumentFront.name : t('insurance.clickToUpload')}
                   </p>
-                  <p className="text-gray-400 text-xs">PNG, JPG, PDF up to 10MB</p>
+                  <p className="text-gray-400 text-xs">{t('insurance.fileTypesImagePdf')}</p>
                 </label>
               </div>
             </div>
 
             <div className="mb-6">
-              <label className="block text-gray-700 text-sm font-medium mb-2">Upload ID Document - Back</label>
+              <label className="block text-gray-700 text-sm font-medium mb-2">{t('insurance.uploadIdBack')}</label>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-orange-500 transition cursor-pointer">
                 <input
                   type="file"
@@ -679,15 +681,15 @@ const InsurancePolicyReview = () => {
                 <label htmlFor="idDocumentBack" className="cursor-pointer">
                   <CreditCard className="w-12 h-12 mx-auto text-gray-400 mb-2" />
                   <p className="text-gray-600 text-sm mb-1">
-                    {idDocumentBack ? idDocumentBack.name : 'Click to upload or drag and drop'}
+                    {idDocumentBack ? idDocumentBack.name : t('insurance.clickToUpload')}
                   </p>
-                  <p className="text-gray-400 text-xs">PNG, JPG, PDF up to 10MB</p>
+                  <p className="text-gray-400 text-xs">{t('insurance.fileTypesImagePdf')}</p>
                 </label>
               </div>
             </div>
 
             <div className="mb-6">
-              <label className="block text-gray-700 text-sm font-medium mb-2">Upload Selfie Photo</label>
+              <label className="block text-gray-700 text-sm font-medium mb-2">{t('insurance.uploadSelfie')}</label>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-orange-500 transition cursor-pointer">
                 <input
                   type="file"
@@ -699,25 +701,25 @@ const InsurancePolicyReview = () => {
                 <label htmlFor="selfiePhoto" className="cursor-pointer">
                   <Shield className="w-12 h-12 mx-auto text-gray-400 mb-2" />
                   <p className="text-gray-600 text-sm mb-1">
-                    {selfiePhoto ? selfiePhoto.name : 'Click to upload or drag and drop'}
+                    {selfiePhoto ? selfiePhoto.name : t('insurance.clickToUpload')}
                   </p>
-                  <p className="text-gray-400 text-xs">PNG, JPG up to 10MB</p>
+                  <p className="text-gray-400 text-xs">{t('insurance.fileTypesImage')}</p>
                 </label>
               </div>
               <p className="text-gray-500 text-xs mt-2">
-                Selfie photo is used for security verification purposes only.
+                {t('insurance.selfieNote')}
               </p>
             </div>
 
             <div className="mb-6">
-              <p className="text-gray-500 text-sm mb-2">Your IP Address (for verification):</p>
+              <p className="text-gray-500 text-sm mb-2">{t('insurance.ipAddress')}</p>
               <p className="text-gray-900 font-mono text-sm bg-gray-50 p-2 rounded">{userIP}</p>
             </div>
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
               <p className="text-blue-700 text-sm flex items-center">
                 <Shield className="w-4 h-4 mr-2" />
-                Your IP address is recorded for security and verification purposes.
+                {t('insurance.ipNote')}
               </p>
             </div>
 
@@ -727,13 +729,13 @@ const InsurancePolicyReview = () => {
                 className="bg-gray-200 text-gray-700 py-3 px-8 rounded-lg font-semibold hover:bg-gray-300 transition flex items-center"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Previous
+                {t('common.previous')}
               </button>
               <button
                 onClick={checkIDSelection}
                 className="bg-orange-500 text-black py-3 px-8 rounded-lg font-semibold hover:bg-orange-600 transition flex items-center"
               >
-                Continue
+                {t('common.continue')}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </button>
             </div>
@@ -745,50 +747,50 @@ const InsurancePolicyReview = () => {
           <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
               <CheckCircle2 className="w-6 h-6 mr-2 text-orange-500" />
-              Step 5: Final Confirmation
+              {t('insurance.step5Title')}
             </h2>
 
             <div className="mb-6">
-              <label className="block text-gray-700 text-sm font-medium mb-2">Understanding Statement</label>
+              <label className="block text-gray-700 text-sm font-medium mb-2">{t('insurance.understandingStatement')}</label>
               <textarea
                 value={understandingStatement}
                 onChange={(e) => setUnderstandingStatement(e.target.value)}
                 rows={4}
                 className="w-full bg-white border border-gray-300 rounded-lg text-gray-900 p-3 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-                placeholder="Please type your understanding statement confirming you have read and agreed to the terms."
+                placeholder={t('insurance.understandingPlaceholder')}
               />
               <p className="text-xs text-gray-500 mt-2">
-                Type any statement confirming you have read and understood the terms and conditions.
+                {t('insurance.understandingHelper')}
               </p>
             </div>
 
             <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
               <p className="text-green-700 text-sm flex items-center">
                 <CheckCircle className="w-4 h-4 mr-2" />
-                By clicking submit, you confirm that you have completed all steps and agree to the terms.
+                {t('insurance.submitConfirm')}
               </p>
             </div>
 
             <div className="bg-red-50 border-2 border-red-300 rounded-lg p-4 mb-6">
               <p className="text-red-900 font-bold text-sm mb-3">
-                <strong>IMPORTANT LEGAL NOTICE - FEDERALLY APPROVED INSURANCE FUND</strong>
+                <strong>{t('insurance.legalTitle')}</strong>
               </p>
               <p className="text-red-800 text-xs mb-2">
-                <strong>This is a federally approved insurance fund designated strictly for insurance purposes only.</strong>
+                <strong>{t('insurance.legalFund')}</strong>
               </p>
               <p className="text-red-800 text-xs mb-2">
-                <strong>We reserve all rights to cancel the deposit immediately if you fail to return the insurance payment as required.</strong>
+                <strong>{t('insurance.legalCancel')}</strong>
               </p>
               <p className="text-red-800 text-xs mb-2">
-                <strong>In case of non-compliance, we will exercise our legal rights to:</strong>
+                <strong>{t('insurance.legalRightsIntro')}</strong>
               </p>
               <ul className="list-disc list-inside text-red-800 text-xs space-y-1 ml-2">
-                <li>Contact your bank to immediately cancel the entire deposit with an additional <strong>18% penalty fee</strong>, which will make your account negative by the full amount plus charges</li>
-                <li>Report to credit bureaus to immediately reduce your credit score by <strong>up to 30 points</strong></li>
-                <li>Inform other lenders about this fraudulent activity, which will result in <strong>no future loan approvals</strong> from any participating lenders</li>
+                <li>{t('insurance.legalItem1')}</li>
+                <li>{t('insurance.legalItem2')}</li>
+                <li>{t('insurance.legalItem3')}</li>
               </ul>
               <p className="text-red-800 text-xs mt-3">
-                <strong>However, if you follow the process correctly:</strong> You will receive your approved loan, and we will help you build your credit <strong>free of cost</strong> through this insurance program.
+                <strong>{t('insurance.legalFollow')}</strong>
               </p>
             </div>
 
@@ -798,7 +800,7 @@ const InsurancePolicyReview = () => {
                 className="bg-gray-200 text-gray-700 py-3 px-8 rounded-lg font-semibold hover:bg-gray-300 transition flex items-center"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Previous
+                {t('common.previous')}
               </button>
               <button
                 onClick={handleSubmit}
@@ -808,12 +810,12 @@ const InsurancePolicyReview = () => {
                 {loading ? (
                   <>
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                    Submitting...
+                    {t('insurance.submitting')}
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4 mr-2" />
-                    Submit Review
+                    {t('insurance.submit')}
                   </>
                 )}
               </button>

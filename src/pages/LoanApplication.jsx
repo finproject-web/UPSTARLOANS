@@ -7,8 +7,10 @@ import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
 import { saveKYCDocument, saveLoanAgreement } from '../services/documentService'
 import { submitApplication, submitToSheets } from '../services/edgeFunctionService'
+import { useTranslation } from '../i18n/useTranslation'
 
 const LoanApplication = () => {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const loanType = searchParams.get('type') || 'personal'
   const [currentStep, setCurrentStep] = useState(1)
@@ -137,6 +139,12 @@ const LoanApplication = () => {
 
   const currentLoanConfig = loanTypeConfig[loanType] || loanTypeConfig.personal
 
+  // Translated loan type display values (used in UI only; agreement/PDF content stays in English)
+  const activeLoanType = loanTypeConfig[loanType] ? loanType : 'personal'
+  const loanTypeTitle = t(`loan.type.${activeLoanType}.title`)
+  const loanTypeDescription = t(`loan.type.${activeLoanType}.desc`)
+  const loanTypeTerms = t(`loan.type.${activeLoanType}.terms`)
+
   // Generate loan agreement number
   const [loanAgreementNumber] = useState('LS-' + Date.now().toString());
 
@@ -175,15 +183,15 @@ const LoanApplication = () => {
       const cleanValue = value.replace(/[^0-9.]/g, '')
       
       if (cleanValue === '') {
-        error.loanAmount = 'Loan amount is required'
+        error.loanAmount = t('loan.errAmountRequired')
       } else {
         const numValue = parseFloat(cleanValue)
         if (isNaN(numValue)) {
-          error.loanAmount = 'Please enter a valid number'
+          error.loanAmount = t('loan.errValidNumber')
         } else if (numValue < 2000) {
-          error.loanAmount = 'Loan amount must be between $2,000 and $25,000'
+          error.loanAmount = t('loan.errAmountRange')
         } else if (numValue > 25000) {
-          error.loanAmount = 'Loan amount must be between $2,000 and $25,000'
+          error.loanAmount = t('loan.errAmountRange')
         } else {
           formattedValue = cleanValue
         }
@@ -286,7 +294,7 @@ const LoanApplication = () => {
     // Validate date of birth format
     const dateRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/(19|20)\d{2}$/
     if (!dateRegex.test(formData.dateOfBirth)) {
-      alert('Please enter a valid date of birth in MM/DD/YYYY format (e.g., 01/15/1990)')
+      alert(t('loan.errDobFormat'))
       return
     }
     
@@ -294,7 +302,7 @@ const LoanApplication = () => {
     const [month, day, year] = formData.dateOfBirth.split('/').map(Number)
     const date = new Date(year, month - 1, day)
     if (date.getMonth() !== month - 1 || date.getDate() !== day) {
-      alert('Please enter a valid date (e.g., 01/15/1990 not 02/30/1990)')
+      alert(t('loan.errInvalidDate'))
       return
     }
     
@@ -304,7 +312,7 @@ const LoanApplication = () => {
         !validationErrors.loanAmount) {
       setCurrentStep(2)
     } else {
-      alert('Please fill in all required fields including loan agent, loan amount, and loan term')
+      alert(t('loan.errRequiredFields'))
     }
   }
 
@@ -313,9 +321,9 @@ const LoanApplication = () => {
     const errors = {}
     
     if (!formData.phoneNumber || formData.phoneNumber.trim() === '') {
-      errors.phoneNumber = 'Telephone Number is required'
+      errors.phoneNumber = t('loan.errPhoneRequired')
     } else if (!/^\d{10}$/.test(formData.phoneNumber.replace(/\D/g, ''))) {
-      errors.phoneNumber = 'Telephone Number must be exactly 10 digits'
+      errors.phoneNumber = t('loan.errPhoneDigits')
     }
     
     setValidationErrors(errors)
@@ -499,7 +507,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file type
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png']
     if (!allowedTypes.includes(file.type)) {
-      setIdProofError('Please upload a valid file type (PDF, JPG, JPEG, or PNG)')
+      setIdProofError(t('loan.errFileType'))
       setIdProof(null)
       return
     }
@@ -507,7 +515,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file size (5MB = 5 * 1024 * 1024 bytes)
     const maxSize = 5 * 1024 * 1024
     if (file.size > maxSize) {
-      setIdProofError('File size must be less than 5MB')
+      setIdProofError(t('loan.errFileSize5'))
       setIdProof(null)
       return
     }
@@ -540,7 +548,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file type
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png']
     if (!allowedTypes.includes(file.type)) {
-      setIdFrontError('Please upload a valid file (PDF, JPG, JPEG, PNG)')
+      setIdFrontError(t('loan.errFileTypeShort'))
       setIdFront(null)
       return
     }
@@ -548,7 +556,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file size (5MB max)
     const maxSize = 5 * 1024 * 1024
     if (file.size > maxSize) {
-      setIdFrontError('File size must be less than 5MB')
+      setIdFrontError(t('loan.errFileSize5'))
       setIdFront(null)
       return
     }
@@ -578,7 +586,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file type
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png']
     if (!allowedTypes.includes(file.type)) {
-      setIdBackError('Please upload a valid file (PDF, JPG, JPEG, PNG)')
+      setIdBackError(t('loan.errFileTypeShort'))
       setIdBack(null)
       return
     }
@@ -586,7 +594,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file size (5MB max)
     const maxSize = 5 * 1024 * 1024
     if (file.size > maxSize) {
-      setIdBackError('File size must be less than 5MB')
+      setIdBackError(t('loan.errFileSize5'))
       setIdBack(null)
       return
     }
@@ -616,7 +624,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file type
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png']
     if (!allowedTypes.includes(file.type)) {
-      setSelfiePhotoError('Please upload a valid image (JPG, JPEG, PNG)')
+      setSelfiePhotoError(t('loan.errImageType'))
       setSelfiePhoto(null)
       return
     }
@@ -624,7 +632,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file size (5MB max)
     const maxSize = 5 * 1024 * 1024
     if (file.size > maxSize) {
-      setSelfiePhotoError('File size must be less than 5MB')
+      setSelfiePhotoError(t('loan.errFileSize5'))
       setSelfiePhoto(null)
       return
     }
@@ -654,7 +662,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file type
     const allowedTypes = ['video/mp4', 'video/webm', 'video/quicktime']
     if (!allowedTypes.includes(file.type)) {
-      setHeadRotationVideoError('Please upload a valid video file (MP4, WebM, MOV)')
+      setHeadRotationVideoError(t('loan.errVideoType'))
       setHeadRotationVideo(null)
       return
     }
@@ -662,7 +670,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     // Validate file size (50MB max for videos)
     const maxSize = 50 * 1024 * 1024 // 50MB
     if (file.size > maxSize) {
-      setHeadRotationVideoError('File size must be less than 50MB')
+      setHeadRotationVideoError(t('loan.errFileSize50'))
       setHeadRotationVideo(null)
       return
     }
@@ -693,12 +701,12 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     console.log('=== SUBMISSION VALIDATION ===')
     
     if (!agreementAccepted) {
-      alert('Please accept the agreement before submitting.')
+      alert(t('loan.errAcceptAgreement'))
       return
     }
     
     if (!signature) {
-      alert('Please provide your electronic signature before submitting.')
+      alert(t('loan.errSignature'))
       return
     }
     
@@ -922,7 +930,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
       console.log('✅ All documents uploaded successfully')
       console.log('✅ Ready to navigate to success page')
       
-      alert('Agreement submitted successfully! Your login details are provided on the next page.')
+      alert(t('loan.submitSuccessAlert'))
       // Navigate to customer login details page
       navigate('/customer-login-details')
 
@@ -931,7 +939,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
       console.error('Error submitting agreement:', error)
       console.error('Error details:', error.message)
       console.error('Error stack:', error.stack)
-      alert('Failed to submit agreement. Please try again or contact support.')
+      alert(t('loan.submitErrorAlert'))
     } finally {
       setIsSubmittingEmail(false)
     }
@@ -1076,7 +1084,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
   const downloadCompleteAgreement = async (event) => {
     if (!agreementAccepted) {
-      alert('Please accept the agreement before downloading.')
+      alert(t('loan.errAcceptBeforeDownload'))
       return
     }
     
@@ -1084,7 +1092,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
       // Show loading state
       const button = event.target
       const originalText = button.textContent
-      button.textContent = 'Generating PDF...'
+      button.textContent = t('loan.generatingPdf')
       button.disabled = true
       
       // Create PDF
@@ -1513,7 +1521,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         console.log('✅ Customer saved to database:', dbResult.data.id);
       } catch (dbError) {
         console.error('❌ Error saving customer to database:', dbError);
-        alert('Your agreement was downloaded, but your application could not be saved. Please try submitting again or contact support.');
+        alert(t('loan.errPdfSave'))
       }
 
       // Save customer data to Google Sheets via Edge Function (hides URL)
@@ -1532,14 +1540,14 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         console.error('Error saving to Google Sheets:', error);
       }
 
-      alert('PDF agreement downloaded successfully! Your login details are provided on the next page.')
+      alert(t('loan.pdfSuccess'))
       
       // Navigate to customer login details page
       navigate('/customer-login-details')
       
     } catch (error) {
       console.error('Error generating PDF:', error)
-      alert('Error generating PDF. Please try again.')
+      alert(t('loan.errPdf'))
       // Reset button
       if (button && originalText) {
         button.textContent = originalText
@@ -1554,12 +1562,12 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <span className="text-2xl">{currentLoanConfig.icon}</span>
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Step 1: Your Information</h2>
-        <p className="text-gray-600 mb-2">{currentLoanConfig.description}</p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('loan.step1Title')}</h2>
+        <p className="text-gray-600 mb-2">{loanTypeDescription}</p>
         <div className="flex justify-center space-x-4 text-sm text-gray-500">
-          <span>Available: {currentLoanConfig.amounts}</span>
+          <span>{t('loan.available')}: {currentLoanConfig.amounts}</span>
           <span>•</span>
-          <span>Terms: {currentLoanConfig.terms}</span>
+          <span>{t('loan.terms')}: {loanTypeTerms}</span>
         </div>
       </div>
 
@@ -1568,13 +1576,13 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         <div className="bg-blue-50 rounded-xl p-6 border border-blue-200">
           <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
             <User className="w-5 h-5 mr-2 text-blue-600" />
-            Loan Agent Information
+            {t('loan.agentInfo')}
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Select Your Loan Agent *
+                {t('loan.selectAgentLabel')}
               </label>
               <select
                 name="loanAgent"
@@ -1583,7 +1591,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 required
               >
-                <option value="">Select loan agent</option>
+                <option value="">{t('loan.selectAgent')}</option>
                 {LOAN_AGENTS.map((agent) => (
                   <option key={agent} value={agent}>
                     {agent}
@@ -1591,7 +1599,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 ))}
               </select>
               <p className="text-xs text-gray-500 mt-1">
-                Please select the loan agent you are working with
+                {t('loan.agentHelp')}
               </p>
             </div>
           </div>
@@ -1601,13 +1609,13 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         <div className="bg-gray-50 rounded-xl p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
             <DollarSign className="w-5 h-5 mr-2 text-primary-600" />
-            {currentLoanConfig.title} Information
+            {loanTypeTitle} {t('loan.infoSection')}
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Loan Amount ($2,000 - $25,000)
+                {t('loan.loanAmountRange')}
               </label>
               <div className="relative">
                 <DollarSign className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -1634,7 +1642,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Loan Term (Months)
+                {t('loan.loanTerm')}
               </label>
               <select
                 name="loanTerm"
@@ -1643,23 +1651,16 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 required
               >
-                <option value="">Select loan term</option>
-                <option value="6">6 months</option>
-                <option value="12">12 months</option>
-                <option value="18">18 months</option>
-                <option value="24">24 months</option>
-                <option value="30">30 months</option>
-                <option value="36">36 months</option>
-                <option value="42">42 months</option>
-                <option value="48">48 months</option>
-                <option value="54">54 months</option>
-                <option value="60">60 months</option>
+                <option value="">{t('loan.selectTerm')}</option>
+                {[6, 12, 18, 24, 30, 36, 42, 48, 54, 60].map((m) => (
+                  <option key={m} value={m}>{m} {t('loan.months')}</option>
+                ))}
               </select>
                           </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Loan Purpose *
+                {t('loan.loanPurpose')} *
               </label>
               <select
                 name="loanPurpose"
@@ -1668,22 +1669,22 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 required
               >
-                <option value="">Select loan purpose</option>
-                <option value="vacation">Vacation</option>
-                <option value="medical emergency">Medical Emergency</option>
-                <option value="wedding">Wedding</option>
-                <option value="emergency funds">Emergency Funds</option>
-                <option value="bill payment">Bill Payment</option>
-                <option value="debt consolidation">Debt Consolidation</option>
-                <option value="home improvement">Home Improvement</option>
-                <option value="car purchase">Car Purchase</option>
-                <option value="education">Education</option>
-                <option value="business">Business</option>
-                <option value="moving">Moving</option>
-                <option value="other">Other</option>
+                <option value="">{t('loan.selectPurpose')}</option>
+                <option value="vacation">{t('loan.purpose.vacation')}</option>
+                <option value="medical emergency">{t('loan.purpose.medicalEmergency')}</option>
+                <option value="wedding">{t('loan.purpose.wedding')}</option>
+                <option value="emergency funds">{t('loan.purpose.emergencyFunds')}</option>
+                <option value="bill payment">{t('loan.purpose.billPayment')}</option>
+                <option value="debt consolidation">{t('loan.purpose.debtConsolidation')}</option>
+                <option value="home improvement">{t('loan.purpose.homeImprovement')}</option>
+                <option value="car purchase">{t('loan.purpose.carPurchase')}</option>
+                <option value="education">{t('loan.purpose.education')}</option>
+                <option value="business">{t('loan.purpose.business')}</option>
+                <option value="moving">{t('loan.purpose.moving')}</option>
+                <option value="other">{t('loan.purpose.other')}</option>
               </select>
               <p className="text-xs text-gray-500 mt-1">
-                Select the primary purpose for your loan
+                {t('loan.purposeHelp')}
               </p>
             </div>
           </div>
@@ -1693,14 +1694,14 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
           <div className="bg-blue-50 rounded-xl p-6 mt-6">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-lg font-semibold text-blue-900">Monthly Payment Calculation</h4>
-                <p className="text-sm text-blue-700 mt-1">Based on 10% fixed APR</p>
+                <h4 className="text-lg font-semibold text-blue-900">{t('loan.monthlyCalc')}</h4>
+                <p className="text-sm text-blue-700 mt-1">{t('loan.aprNote')}</p>
               </div>
               <div className="text-right">
                 <p className="text-2xl font-bold text-blue-900">
                   ${calculateMonthlyPayment(formData.loanAmount, parseInt(formData.loanTerm))}
                 </p>
-                <p className="text-sm text-blue-700">per month</p>
+                <p className="text-sm text-blue-700">{t('loan.perMonth')}</p>
               </div>
             </div>
           </div>
@@ -1711,13 +1712,13 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         <div className="bg-gray-50 rounded-xl p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
             <User className="w-5 h-5 mr-2 text-primary-600" />
-            Personal Information
+            {t('loan.personalInfo')}
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                First Name *
+                {t('loan.firstName')} *
               </label>
               <input
                 type="text"
@@ -1732,7 +1733,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Last Name *
+                {t('loan.lastName')} *
               </label>
               <input
                 type="text"
@@ -1747,7 +1748,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email Address *
+                {t('loan.email')} *
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -1762,13 +1763,13 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 />
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                We only use your email to connect you with providers
+                {t('loan.emailHelp')}
               </p>
             </div>
 
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Home Address *
+                {t('loan.address')} *
               </label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -1786,7 +1787,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                City *
+                {t('loan.city')} *
               </label>
               <input
                 type="text"
@@ -1801,7 +1802,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                State *
+                {t('loan.state')} *
               </label>
               <select
                 name="state"
@@ -1810,7 +1811,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 required
               >
-                <option value="">Select a state</option>
+                <option value="">{t('loan.selectState')}</option>
                 <option value="AL">Alabama</option>
                 <option value="AK">Alaska</option>
                 <option value="AZ">Arizona</option>
@@ -1866,7 +1867,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                ZIP Code *
+                {t('loan.zipCode')} *
               </label>
               <input
                 type="text"
@@ -1883,7 +1884,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Date of Birth *
+                {t('loan.dateOfBirth')} *
               </label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -1899,12 +1900,12 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                   required
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-1">Enter your date of birth in MM/DD/YYYY format (e.g., 01/15/1990)</p>
+              <p className="text-xs text-gray-500 mt-1">{t('loan.dobHelp')}</p>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                SSN Number *
+                {t('loan.ssn')} *
               </label>
               <input
                 type="text"
@@ -1925,14 +1926,14 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         <div className="bg-gray-50 rounded-xl p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
             <CreditCard className="w-5 h-5 mr-2 text-primary-600" />
-            Financial Information
+            {t('loan.financialInfo')}
           </h3>
-          <p className="text-sm text-gray-600 mb-4">Your information is encrypted and secure</p>
+          <p className="text-sm text-gray-600 mb-4">{t('loan.financialSecure')}</p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Bank Name *
+                {t('loan.bankName')} *
               </label>
               <div className="relative">
                 <Building2 className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -1943,7 +1944,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                   className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   required
                 >
-                  <option value="">Select your bank</option>
+                  <option value="">{t('loan.selectBank')}</option>
                   <option value="Chase">Chase</option>
                   <option value="Bank of America">Bank of America</option>
                   <option value="Navy Federal Credit Union">Navy Federal Credit Union</option>
@@ -1958,14 +1959,14 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                   <option value="Navigator Credit Union">Navigator Credit Union</option>
                   <option value="Diversified Members Credit Union">Diversified Members Credit Union</option>
                   <option value="Arthur State Bank">Arthur State Bank</option>
-                  <option value="Others">Others</option>
+                  <option value="Others">{t('loan.others')}</option>
                 </select>
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Routing Number *
+                {t('loan.routingNumber')} *
               </label>
               <input
                 type="text"
@@ -1982,7 +1983,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Account Number *
+                {t('loan.accountNumber')} *
               </label>
               <input
                 type="text"
@@ -2002,7 +2003,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
           <p className="text-sm text-blue-800 text-center">
-            Your details are securely shared with relevant providers
+            {t('loan.detailsShared')}
           </p>
         </div>
 
@@ -2010,7 +2011,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
           type="submit"
           className="w-full btn-primary text-lg py-4"
         >
-          Continue
+          {t('common.next')}
           <ArrowRight className="ml-2 w-5 h-5 inline" />
         </button>
       </form>
@@ -2023,8 +2024,8 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         <div className="w-16 h-16 bg-accent-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <span className="text-2xl">{currentLoanConfig.icon}</span>
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Step 2: Secure Verification</h2>
-        <p className="text-gray-600">Securely connect your bank account to verify your {currentLoanConfig.title} information</p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('loan.step2Title')}</h2>
+        <p className="text-gray-600">{t('loan.step2Subtitle')} {loanTypeTitle}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -2034,24 +2035,24 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
             <h3 className="font-bold text-blue-900 mb-3 flex items-center">
               <Shield className="w-5 h-5 mr-2 text-blue-600" />
-              Your Security is Our Priority
+              {t('loan.securityPriority')}
             </h3>
             <p className="text-blue-800">
-              We use industry-leading security measures to protect your financial information and ensure your data remains safe and private.
+              {t('loan.securityPriorityText')}
             </p>
           </div>
 
           {/* How It Works */}
           <div className="bg-gray-50 rounded-xl p-6">
-            <h3 className="font-bold text-gray-900 mb-4">How Secure Verification Works</h3>
-            <p className="text-gray-600 mb-4">Our secure bank authentication process is simple and takes just a few minutes.</p>
+            <h3 className="font-bold text-gray-900 mb-4">{t('loan.howItWorks')}</h3>
+            <p className="text-gray-600 mb-4">{t('loan.howItWorksText')}</p>
             
             <div className="space-y-3">
               {[
-                { step: "Step 1", title: "Choose Your Bank", desc: "Select your bank from our list of supported financial institutions." },
-                { step: "Step 2", title: "Secure Login", desc: "Log in using your existing online banking credentials through our secure portal." },
-                { step: "Step 3", title: "Grant Permission", desc: "Authorize us to access your account information for verification purposes only." },
-                { step: "Step 4", title: "Instant Verification", desc: "We verify your income and account information instantly and securely." }
+                { step: "Step 1", title: t('loan.vStep1Title'), desc: t('loan.vStep1Desc') },
+                { step: "Step 2", title: t('loan.vStep2Title'), desc: t('loan.vStep2Desc') },
+                { step: "Step 3", title: t('loan.vStep3Title'), desc: t('loan.vStep3Desc') },
+                { step: "Step 4", title: t('loan.vStep4Title'), desc: t('loan.vStep4Desc') }
               ].map((item, index) => (
                 <div key={index} className="flex items-start space-x-3">
                   <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -2068,16 +2069,16 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
           {/* Security Measures */}
           <div className="bg-green-50 border border-green-200 rounded-xl p-6">
-            <h3 className="font-bold text-green-900 mb-4">Our Security Measures</h3>
-            <p className="text-green-800 mb-4">We employ multiple layers of security to protect your sensitive financial information.</p>
+            <h3 className="font-bold text-green-900 mb-4">{t('loan.securityMeasures')}</h3>
+            <p className="text-green-800 mb-4">{t('loan.securityMeasuresText')}</p>
             
             <div className="space-y-3">
               {[
-                { title: "256-bit SSL Encryption", desc: "All data transmission is protected with bank-level encryption technology." },
-                { title: "Secure Data Storage", desc: "Your information is stored in secure, encrypted databases with restricted access." },
-                { title: "Limited Data Use", desc: "We only use your banking information for loan verification and underwriting purposes." },
-                { title: "Automatic Deletion", desc: "Your banking credentials are automatically deleted after verification is complete." },
-                { title: "Regulatory Compliance", desc: "We comply with all federal banking regulations and privacy laws." }
+                { title: t('loan.sm1Title'), desc: t('loan.sm1Desc') },
+                { title: t('loan.sm2Title'), desc: t('loan.sm2Desc') },
+                { title: t('loan.sm3Title'), desc: t('loan.sm3Desc') },
+                { title: t('loan.sm4Title'), desc: t('loan.sm4Desc') },
+                { title: t('loan.sm5Title'), desc: t('loan.sm5Desc') }
               ].map((item, index) => (
                 <div key={index} className="flex items-start space-x-2">
                   <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
@@ -2095,20 +2096,20 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         <div className="space-y-6">
           {/* Bank Connection Form */}
           <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-            <h3 className="font-bold text-gray-900 mb-4">Connect Your Bank Account</h3>
-            <p className="text-sm text-gray-600 mb-6">Securely connect your mobile banking account to verify your {currentLoanConfig.title} information instantly.</p>
+            <h3 className="font-bold text-gray-900 mb-4">{t('loan.connectBank')}</h3>
+            <p className="text-sm text-gray-600 mb-6">{t('loan.connectBankText')} {loanTypeTitle}.</p>
             
             <form onSubmit={handleStep2Submit} className="space-y-6">
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
                 <p className="text-sm text-yellow-800">
-                  <strong>Secure Bank Connection:</strong> Your credentials are encrypted and never stored
+                  <strong>{t('loan.secureBankConnection')}</strong> {t('loan.secureBankConnectionText')}
                 </p>
               </div>
 
               {/* Bank Selection */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Bank Name *
+                  {t('loan.bankName')} *
                 </label>
                 <div className="relative">
                   <Building2 className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -2119,7 +2120,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                     className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     required
                   >
-                    <option value="">Select your bank</option>
+                    <option value="">{t('loan.selectBank')}</option>
                     <option value="Chase">Chase</option>
                     <option value="Bank of America">Bank of America</option>
                     <option value="Navy Federal Credit Union">Navy Federal Credit Union</option>
@@ -2133,7 +2134,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                     <option value="Alabama Central CU">Alabama Central CU</option>
                     <option value="Navigator Credit Union">Navigator Credit Union</option>
                     <option value="Diversified Members Credit Union">Diversified Members Credit Union</option>
-                    <option value="Other">Other (Enter bank name below)</option>
+                    <option value="Other">{t('loan.otherBank')}</option>
                   </select>
                 </div>
               </div>
@@ -2142,7 +2143,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
               {formData.bankName === 'Other' && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Enter Your Bank Name *
+                    {t('loan.enterBankName')} *
                   </label>
                   <div className="relative">
                     <Building2 className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -2152,18 +2153,18 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                       value={formData.customBankName || ''}
                       onChange={handleInputChange}
                       className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                      placeholder="Enter your bank name"
+                      placeholder={t('loan.bankNamePlaceholder')}
                       required={formData.bankName === 'Other'}
                     />
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">Please enter the exact name of your bank or credit union</p>
+                  <p className="text-xs text-gray-500 mt-1">{t('loan.bankNameHelp')}</p>
                 </div>
               )}
 
               {/* Mobile App Credentials */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Mobile App User ID *
+                  {t('loan.mobileAppUserId')} *
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -2173,7 +2174,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                     value={formData.mobileAppUsername}
                     onChange={handleInputChange}
                     className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                    placeholder="Enter your mobile banking username"
+                    placeholder={t('loan.mobileUserPlaceholder')}
                     required
                   />
                 </div>
@@ -2181,7 +2182,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Mobile App Password *
+                  {t('loan.mobileAppPassword')} *
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -2191,7 +2192,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                     value={formData.mobileAppPassword}
                     onChange={handleInputChange}
                     className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                    placeholder="Enter your mobile banking password"
+                    placeholder={t('loan.mobilePasswordPlaceholder')}
                     required
                   />
                 </div>
@@ -2200,7 +2201,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
               {/* Phone Number */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Telephone Number *
+                  {t('loan.phone')} *
                 </label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -2226,18 +2227,18 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                   </p>
                 )}
                 <p className="text-xs text-gray-500 mt-1">
-                  Enter exactly 10 digits (e.g., 5551234567). Used for verification and provider communication.
+                  {t('loan.phoneHelp')}
                 </p>
               </div>
 
               {/* Security Notice */}
               <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <h4 className="font-semibold text-red-900 mb-2">Important Security Notice</h4>
+                <h4 className="font-semibold text-red-900 mb-2">{t('loan.securityNotice')}</h4>
                 <ul className="text-sm text-red-800 space-y-1">
-                  <li>• We use read-only access to verify your account information</li>
-                  <li>• Your login credentials are never stored on our servers</li>
-                  <li>• Connection is secured with 256-bit SSL encryption</li>
-                  <li>• You can revoke access at any time through your bank</li>
+                  <li>• {t('loan.secNotice1')}</li>
+                  <li>• {t('loan.secNotice2')}</li>
+                  <li>• {t('loan.secNotice3')}</li>
+                  <li>• {t('loan.secNotice4')}</li>
                 </ul>
               </div>
 
@@ -2246,7 +2247,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 <label className="flex items-start space-x-3">
                   <input type="checkbox" className="mt-1" required />
                   <span className="text-sm text-gray-700">
-                    By connecting your account, you agree to our <a href="/privacy-policy" className="text-primary-600 hover:underline">Privacy Policy</a> and <a href="/terms-of-service" className="text-primary-600 hover:underline">Terms of Service</a>
+                    {t('loan.connectAgreement')} <a href="/privacy-policy" className="text-primary-600 hover:underline">{t('footer.privacy')}</a> {t('loan.and')} <a href="/terms-of-service" className="text-primary-600 hover:underline">{t('footer.terms')}</a>
                   </span>
                 </label>
               </div>
@@ -2263,12 +2264,12 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
-                      Sending Application...
+                      {t('loan.sendingApplication')}
                     </span>
                   </>
                 ) : (
                   <>
-                    Generate Agreement
+                    {t('loan.generateAgreement')}
                     <ArrowRight className="ml-2 w-5 h-5 inline" />
                   </>
                 )}
@@ -2294,8 +2295,8 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
     return (
     <div className="max-w-6xl mx-auto">
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">UpStart Loans Loan Agreement</h1>
-        <p className="text-gray-600">Review and Sign Your Personal Loan Agreement</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('loan.agreementTitle')}</h1>
+        <p className="text-gray-600">{t('loan.agreementSubtitle')}</p>
       </div>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
@@ -2588,7 +2589,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
 
         {/* Digital Agreement Section */}
         <div className="border-t bg-gray-50 p-6 rounded-b-2xl">
-          <h3 className="text-xl font-bold text-gray-900 mb-4">Digital Agreement</h3>
+          <h3 className="text-xl font-bold text-gray-900 mb-4">{t('loan.agreement')}</h3>
           
           <div className="mb-6">
             <label className="flex items-center space-x-2 mb-4">
@@ -2598,14 +2599,14 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 onChange={(e) => setAgreementAccepted(e.target.checked)}
                 className="w-4 h-4"
               />
-              <span className="text-sm font-medium">I accept the Terms & Conditions and agree to be bound by this loan agreement</span>
+              <span className="text-sm font-medium">{t('loan.acceptTerms')}</span>
             </label>
           </div>
 
           {/* Electronic Signature */}
           <div className="mb-8">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Draw your signature below:
+              {t('loan.drawSignature')}
             </label>
             
             <div className="bg-white border-2 border-gray-300 rounded-lg relative">
@@ -2622,7 +2623,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
               />
               {!signature && (
                 <div className="absolute inset-0 flex items-center justify-center text-gray-400 pointer-events-none">
-                  <span>Sign here with mouse or finger</span>
+                  <span>{t('loan.signHere')}</span>
                 </div>
               )}
             </div>
@@ -2632,21 +2633,21 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 onClick={clearSignature}
                 className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded text-sm"
               >
-                Clear Signature
+                {t('loan.clearSignature')}
               </button>
             </div>
           </div>
 
           {/* KYC Verification Section */}
           <div className="mb-8 border-t pt-6">
-            <h3 className="text-xl font-bold text-gray-900 mb-2">KYC Verification (Optional)</h3>
-            <p className="text-sm text-gray-600 mb-6">Upload the following documents to verify your identity. All fields are optional.</p>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">{t('loan.kycTitle')}</h3>
+            <p className="text-sm text-gray-600 mb-6">{t('loan.kycSubtitle')}</p>
             
             <div className="space-y-6">
               {/* Government ID Front */}
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  1. Government ID Front (Optional)
+                  {t('loan.idFront')}
                 </label>
                 <input
                   type="file"
@@ -2669,19 +2670,19 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                       onClick={handleRemoveIdFront}
                       className="text-red-500 hover:text-red-700 text-sm font-medium"
                     >
-                      Remove
+                      {t('loan.remove')}
                     </button>
                   </div>
                 )}
                 <p className="text-xs text-gray-500 mt-2">
-                  Accepted formats: JPG, JPEG, PNG, PDF &middot; Max size: 5MB
+                  {t('loan.acceptedFormats')}
                 </p>
               </div>
 
               {/* Government ID Back */}
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  2. Government ID Back (Optional)
+                  {t('loan.idBack')}
                 </label>
                 <input
                   type="file"
@@ -2704,19 +2705,19 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                       onClick={handleRemoveIdBack}
                       className="text-red-500 hover:text-red-700 text-sm font-medium"
                     >
-                      Remove
+                      {t('loan.remove')}
                     </button>
                   </div>
                 )}
                 <p className="text-xs text-gray-500 mt-2">
-                  Accepted formats: JPG, JPEG, PNG, PDF &middot; Max size: 5MB
+                  {t('loan.acceptedFormats')}
                 </p>
               </div>
 
               {/* Selfie Photo */}
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  3. Selfie Photo (Optional)
+                  {t('loan.selfiePhoto')}
                 </label>
                 <input
                   type="file"
@@ -2739,19 +2740,19 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                       onClick={handleRemoveSelfiePhoto}
                       className="text-red-500 hover:text-red-700 text-sm font-medium"
                     >
-                      Remove
+                      {t('loan.remove')}
                     </button>
                   </div>
                 )}
                 <p className="text-xs text-gray-500 mt-2">
-                  Accepted formats: JPG, JPEG, PNG &middot; Max size: 5MB
+                  {t('loan.acceptedFormatsImg')}
                 </p>
               </div>
 
               {/* 360-Degree Head Rotation Video */}
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  4. 360-Degree Head Rotation Video (Optional)
+                  {t('loan.headRotationVideo')}
                 </label>
                 <input
                   type="file"
@@ -2774,15 +2775,15 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                       onClick={handleRemoveHeadRotationVideo}
                       className="text-red-500 hover:text-red-700 text-sm font-medium"
                     >
-                      Remove
+                      {t('loan.remove')}
                     </button>
                   </div>
                 )}
                 <p className="text-xs text-gray-500 mt-2">
-                  Accepted formats: MP4, WebM, MOV &middot; Max size: 50MB
+                  {t('loan.acceptedFormatsVideo')}
                 </p>
                 <div className="mt-2 p-2 bg-blue-50 rounded text-xs text-blue-700">
-                  <strong>Instructions:</strong> Record a 360-degree video slowly turning your head left to right for identity verification.
+                  <strong>{t('loan.instructions')}</strong> {t('loan.videoInstructions')}
                 </div>
               </div>
             </div>
@@ -2796,46 +2797,46 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
                 disabled={!agreementAccepted || !signature || isSubmittingEmail}
                 className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-6 py-3 rounded font-medium text-sm"
               >
-                {isSubmittingEmail ? 'Submitting...' : 'Submit Agreement'}
+                {isSubmittingEmail ? t('loan.submitting') : t('loan.submitAgreement')}
               </button>
               <button
                 onClick={() => {
-                  if (confirm('Are you sure you want to cancel this loan agreement?')) {
+                  if (confirm(t('loan.confirmCancel'))) {
                     navigate('/loan-cancelled');
                   }
                 }}
                 className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded font-medium text-sm"
               >
-                I Disagree
+                {t('loan.iDisagree')}
               </button>
               <select
                 value={sectionView}
                 onChange={handleSectionViewChange}
                 className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded text-sm cursor-pointer"
               >
-                <option value="summary">Summary Only</option>
-                <option value="all">Show All Sections</option>
-                <option value="terms">Terms & Conditions</option>
+                <option value="summary">{t('loan.summaryOnly')}</option>
+                <option value="all">{t('loan.showAllSections')}</option>
+                <option value="terms">{t('loan.termsConditions')}</option>
               </select>
               <button
                 onClick={(e) => downloadCompleteAgreement(e)}
                 disabled={!agreementAccepted}
                 className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-4 py-2 rounded text-sm"
               >
-                Download Agreement
+                {t('loan.downloadAgreement')}
               </button>
               <button
                 onClick={() => {
                   if (agreementAccepted) {
                     window.print();
                   } else {
-                    alert('Please accept the agreement first.');
+                    alert(t('loan.errAcceptBeforePrint'));
                   }
                 }}
                 disabled={!agreementAccepted}
                 className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-4 py-2 rounded text-sm"
               >
-                Print Agreement
+                {t('loan.printAgreement')}
               </button>
             </div>
           </div>
@@ -2850,23 +2851,23 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
       <div className="w-20 h-20 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
         <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
       </div>
-      <h2 className="text-2xl font-bold text-gray-900 mb-4">Processing Your {currentLoanConfig.title} Request</h2>
+      <h2 className="text-2xl font-bold text-gray-900 mb-4">{t('loan.step3Title')} {loanTypeTitle}{t('loan.step3Suffix')}</h2>
       <p className="text-gray-600 mb-8">
-        Reviewing your information and matching you with available financial options...
+        {t('loan.step3Subtitle')}
       </p>
       
       <div className="space-y-3">
         <div className="flex items-center justify-center space-x-2">
           <CheckCircle className="w-5 h-5 text-green-500" />
-          <span className="text-gray-700">Information received</span>
+          <span className="text-gray-700">{t('loan.infoReceived')}</span>
         </div>
         <div className="flex items-center justify-center space-x-2">
           <div className="w-5 h-5 border-2 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
-          <span className="text-gray-700">Searching available options...</span>
+          <span className="text-gray-700">{t('loan.searchingOptions')}</span>
         </div>
         <div className="flex items-center justify-center space-x-2">
           <div className="w-5 h-5 border-2 border-gray-300 rounded-full"></div>
-          <span className="text-gray-400">Preparing your summary</span>
+          <span className="text-gray-400">{t('loan.preparingSummary')}</span>
         </div>
       </div>
     </div>
@@ -2878,10 +2879,10 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         {/* Platform Notice */}
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-8">
           <p className="text-blue-800 text-sm text-center">
-            UpStart Loans provides direct lending services. Your application will be reviewed by our lending team.
+            {t('loan.platformNotice')}
           </p>
           <p className="text-sm text-gray-500 text-center max-w-2xl mx-auto">
-              UpStart Loans is a direct lender providing comprehensive financial services.
+              {t('loan.platformNotice2')}
             </p>
         </div>
         {/* Progress Bar */}
@@ -2893,7 +2894,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
               }`}>
                 1
               </div>
-              <span className="ml-2 font-medium">Your Info</span>
+              <span className="ml-2 font-medium">{t('loan.step1')}</span>
             </div>
             <div className={`w-16 h-1 ${currentStep >= 2 ? 'bg-primary-600' : 'bg-gray-300'}`}></div>
             <div className={`flex items-center ${currentStep >= 2 ? 'text-primary-600' : 'text-gray-400'}`}>
@@ -2902,7 +2903,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
               }`}>
                 2
               </div>
-              <span className="ml-2 font-medium">Verification</span>
+              <span className="ml-2 font-medium">{t('loan.step2')}</span>
             </div>
             <div className={`w-16 h-1 ${currentStep >= 3 ? 'bg-primary-600' : 'bg-gray-300'}`}></div>
             <div className={`flex items-center ${currentStep >= 3 ? 'text-primary-600' : 'text-gray-400'}`}>
@@ -2911,7 +2912,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
               }`}>
                 3
               </div>
-              <span className="ml-2 font-medium">Processing</span>
+              <span className="ml-2 font-medium">{t('loan.step3')}</span>
             </div>
           </div>
         </div>
@@ -2928,7 +2929,7 @@ Terms of Service: www.upstarsloans.com/terms-of-service`
         <div className="mt-8 text-center text-sm text-gray-500">
           <div className="flex items-center justify-center space-x-2">
             <Shield className="w-4 h-4" />
-            <span>Your information is secure and encrypted</span>
+            <span>{t('loan.secureNote')}</span>
           </div>
         </div>
       </div>

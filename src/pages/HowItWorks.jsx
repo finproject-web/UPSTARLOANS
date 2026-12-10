@@ -1,37 +1,39 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { User, Search, CheckCircle, ArrowRight, Shield, Clock, Users } from 'lucide-react'
+import { useTranslation } from '../i18n/useTranslation'
 
 const HowItWorks = () => {
+  const { t } = useTranslation()
   const steps = [
     {
       icon: User,
-      title: "Share Your Details",
-      description: "Provide basic information about your financial needs and personal situation. This helps us understand what options might work best for you.",
+      title: t('hiw.step1title'),
+      description: t('hiw.step1desc'),
       details: [
-        "Simple online form",
-        "Takes just a few minutes",
-        "Secure and confidential"
+        t('hiw.step1d1'),
+        t('hiw.step1d2'),
+        t('hiw.step1d3')
       ]
     },
     {
       icon: Search,
-      title: "Review Available Options",
-      description: "We'll match you with financial service providers from our trusted network who may be able to help with your specific needs.",
+      title: t('hiw.step2title'),
+      description: t('hiw.step2desc'),
       details: [
-        "Multiple provider options",
-        "Clear terms and conditions",
-        "No obligation to proceed"
+        t('hiw.step2d1'),
+        t('hiw.step2d2'),
+        t('hiw.step2d3')
       ]
     },
     {
       icon: CheckCircle,
-      title: "Choose What Works for You",
-      description: "Review the available options and select the one that best fits your requirements. You're in complete control of the decision.",
+      title: t('hiw.step3title'),
+      description: t('hiw.step3desc'),
       details: [
-        "Compare different offers",
-        "Choose at your own pace",
-        "No pressure or urgency"
+        t('hiw.step3d1'),
+        t('hiw.step3d2'),
+        t('hiw.step3d3')
       ]
     }
   ]
@@ -42,13 +44,13 @@ const HowItWorks = () => {
       <section className="bg-gradient-to-br from-primary-50 via-white to-accent-50 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-            How It Works
+            {t('hiw.title')}
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Our simple three-step process helps you explore financial options with transparency and security.
+            {t('hiw.subtitle')}
           </p>
           <Link to="/personal-financing" className="btn-primary text-lg px-8 py-4">
-            Get Started Now
+            {t('hiw.getStarted')}
             <ArrowRight className="ml-2 w-5 h-5 inline" />
           </Link>
         </div>
@@ -109,10 +111,10 @@ const HowItWorks = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Why Our Process Works
+              {t('hiw.whyTitle')}
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              We've designed our platform with your needs and security in mind.
+              {t('hiw.whySubtitle')}
             </p>
           </div>
 
@@ -121,9 +123,9 @@ const HowItWorks = () => {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Shield className="w-8 h-8 text-green-600" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Secure & Private</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('hiw.secureTitle')}</h3>
               <p className="text-gray-600">
-                Your information is protected with bank-level encryption and never shared without your consent.
+                {t('hiw.secureDesc')}
               </p>
             </div>
 
@@ -131,9 +133,9 @@ const HowItWorks = () => {
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Clock className="w-8 h-8 text-blue-600" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Quick & Easy</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('hiw.quickTitle')}</h3>
               <p className="text-gray-600">
-                Complete the initial application in minutes and receive options without any paperwork.
+                {t('hiw.quickDesc')}
               </p>
             </div>
 
@@ -141,9 +143,9 @@ const HowItWorks = () => {
               <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Users className="w-8 h-8 text-purple-600" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Trusted Network</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('hiw.trustedTitle')}</h3>
               <p className="text-gray-600">
-                We work with reputable financial service providers who are committed to fair practices.
+                {t('hiw.trustedDesc')}
               </p>
             </div>
           </div>
@@ -154,19 +156,19 @@ const HowItWorks = () => {
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-8">
-            <h3 className="text-2xl font-bold text-blue-900 mb-4">Important Information</h3>
+            <h3 className="text-2xl font-bold text-blue-900 mb-4">{t('hiw.infoTitle')}</h3>
             <div className="space-y-4 text-blue-800">
               <p>
-                <strong>No Impact on Credit Score:</strong> Exploring options through our platform won't affect your credit score.
+                <strong>{t('hiw.infoCreditLabel')}</strong> {t('hiw.infoCredit')}
               </p>
               <p>
-                <strong>No Obligation:</strong> You're under no obligation to accept any offer presented to you.
+                <strong>{t('hiw.infoObligationLabel')}</strong> {t('hiw.infoObligation')}
               </p>
               <p>
-                <strong>Transparent Process:</strong> All terms and conditions are clearly displayed before you make any decisions.
+                <strong>{t('hiw.infoTransparentLabel')}</strong> {t('hiw.infoTransparent')}
               </p>
               <p>
-                <strong>Free Service:</strong> Our platform is completely free to use. We're compensated by our network partners when you choose to work with them.
+                <strong>{t('hiw.infoFreeLabel')}</strong> {t('hiw.infoFree')}
               </p>
             </div>
           </div>
@@ -177,13 +179,13 @@ const HowItWorks = () => {
       <section className="py-20 bg-gradient-to-r from-primary-500 to-primary-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Ready to Get Started?
+            {t('hiw.ctaTitle')}
           </h2>
           <p className="text-xl text-primary-100 mb-8">
-            Take the first step towards exploring your financial options today.
+            {t('hiw.ctaSubtitle')}
           </p>
           <Link to="/personal-financing" className="bg-white text-primary-600 font-semibold py-4 px-8 rounded-lg hover:bg-gray-50 transition-colors text-lg">
-            Start Your Application
+            {t('hiw.startApplication')}
             <ArrowRight className="ml-2 w-5 h-5 inline" />
           </Link>
         </div>

@@ -4,8 +4,10 @@ import { User, FileText, Download, CheckCircle, Clock, XCircle, AlertCircle, Shi
 import { customerLogin } from '../services/edgeFunctionService';
 import { getCustomerKYCDocuments } from '../services/documentService';
 import { loadAdminNotes } from '../services/databaseService';
+import { useTranslation } from '../i18n/useTranslation';
 
 const CustomerDashboard = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [customerData, setCustomerData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -24,7 +26,7 @@ const CustomerDashboard = () => {
       }
 
       if (!storedCustomerData) {
-        setError('No customer data found');
+        setError(t('dashboard.noCustomerData'));
         setLoading(false);
         return;
       }
@@ -107,17 +109,17 @@ const CustomerDashboard = () => {
   const getStatusText = (status) => {
     switch (status) {
       case 'review':
-        return 'Under Review';
+        return t('dashboard.status.review');
       case 'in_process':
-        return 'In Process';
+        return t('dashboard.status.inProcess');
       case 'approved':
-        return 'Approved';
+        return t('dashboard.status.approved');
       case 'completed':
-        return 'Completed';
+        return t('dashboard.status.completed');
       case 'rejected':
-        return 'Rejected';
+        return t('dashboard.status.rejected');
       default:
-        return 'Pending';
+        return t('dashboard.status.pending');
     }
   };
 
@@ -126,7 +128,7 @@ const CustomerDashboard = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading your dashboard...</p>
+          <p className="text-gray-600">{t('dashboard.loading')}</p>
         </div>
       </div>
     );
@@ -142,7 +144,7 @@ const CustomerDashboard = () => {
             onClick={() => navigate('/customer-login')}
             className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
           >
-            Go to Login
+            {t('dashboard.goToLogin')}
           </button>
         </div>
       </div>
@@ -157,13 +159,13 @@ const CustomerDashboard = () => {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <h1 className="text-xl font-bold text-gray-900">UpStart Loans</h1>
-              <span className="ml-2 text-sm text-gray-500">Customer Portal</span>
+              <span className="ml-2 text-sm text-gray-500">{t('dashboard.customerPortal')}</span>
             </div>
             <button
               onClick={handleLogout}
               className="text-gray-500 hover:text-gray-700"
             >
-              Logout
+              {t('nav.logout')}
             </button>
           </div>
         </div>
@@ -173,9 +175,9 @@ const CustomerDashboard = () => {
         {/* Welcome Section */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Welcome, {customerData?.firstName} {customerData?.lastName}!
+            {t('dashboard.welcome')}, {customerData?.firstName} {customerData?.lastName}!
           </h2>
-          <p className="text-gray-600">Manage your loan application and track its status</p>
+          <p className="text-gray-600">{t('dashboard.manageApplication')}</p>
         </div>
 
         {/* Notifications Section */}
@@ -183,7 +185,7 @@ const CustomerDashboard = () => {
           <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
               <AlertCircle className="w-5 h-5 mr-2" />
-              Notifications & Updates
+              {t('dashboard.notifications')}
             </h3>
             <div className="space-y-3">
               {adminNotes.map((note) => (
@@ -206,7 +208,7 @@ const CustomerDashboard = () => {
                           className="inline-flex items-center bg-blue-600 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
                         >
                           <Shield className="w-4 h-4 mr-2" />
-                          Start Insurance Review
+                          {t('dashboard.startInsuranceReview')}
                         </button>
                       )}
                     </div>
@@ -224,7 +226,7 @@ const CustomerDashboard = () => {
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
             <FileText className="w-5 h-5 mr-2" />
-            Application Status
+            {t('dashboard.applicationStatus')}
           </h3>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
@@ -234,7 +236,7 @@ const CustomerDashboard = () => {
               </span>
             </div>
             <div className="text-sm text-gray-500">
-              Application ID: {customerData?.applicationId || 'LS-' + Date.now()}
+              {t('dashboard.applicationId')}: {customerData?.applicationId || 'LS-' + Date.now()}
             </div>
           </div>
         </div>
@@ -243,31 +245,31 @@ const CustomerDashboard = () => {
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
             <User className="w-5 h-5 mr-2" />
-            Personal Information
+            {t('dashboard.personalInfo')}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-500">Full Name</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.fullName')}</label>
               <p className="text-gray-900">{customerData?.firstName} {customerData?.lastName}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Email</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.email')}</label>
               <p className="text-gray-900">{customerData?.email}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Phone</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.phone')}</label>
               <p className="text-gray-900">{customerData?.phoneNumber}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Address</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.address')}</label>
               <p className="text-gray-900">{customerData?.homeAddress}, {customerData?.city}, {customerData?.state} {customerData?.zipCode}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Date of Birth</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.dateOfBirth')}</label>
               <p className="text-gray-900">{customerData?.dateOfBirth}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">SSN</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.ssn')}</label>
               <p className="text-gray-900">***-**-{customerData?.ssnNumber?.slice(-4)}</p>
             </div>
           </div>
@@ -275,30 +277,30 @@ const CustomerDashboard = () => {
 
         {/* Loan Details */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Loan Details</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('dashboard.loanDetails')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-500">Loan Amount</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.loanAmount')}</label>
               <p className="text-gray-900">${customerData?.loanAmount}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Loan Purpose</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.loanPurpose')}</label>
               <p className="text-gray-900">{customerData?.loanPurpose}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Loan Term</label>
-              <p className="text-gray-900">{customerData?.loanTerm} months</p>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.loanTerm')}</label>
+              <p className="text-gray-900">{customerData?.loanTerm} {t('dashboard.months')}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Monthly Payment</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.monthlyPayment')}</label>
               <p className="text-gray-900">${customerData?.monthlyPayment}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Loan Agent</label>
-              <p className="text-gray-900">{customerData?.loanAgent || 'Not specified'}</p>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.loanAgent')}</label>
+              <p className="text-gray-900">{customerData?.loanAgent || t('dashboard.notSpecified')}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Application Date</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.applicationDate')}</label>
               <p className="text-gray-900">{customerData?.submissionDate || new Date().toLocaleDateString()}</p>
             </div>
           </div>
@@ -306,18 +308,18 @@ const CustomerDashboard = () => {
 
         {/* Bank Information */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Bank Information</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('dashboard.bankInfo')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-500">Bank Name</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.bankName')}</label>
               <p className="text-gray-900">{customerData?.bankName}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Routing Number</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.routingNumber')}</label>
               <p className="text-gray-900">***-**-{customerData?.routingNumber?.slice(-4)}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Account Number</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.accountNumber')}</label>
               <p className="text-gray-900">***-***-{customerData?.accountNumber?.slice(-4)}</p>
             </div>
           </div>
@@ -325,14 +327,14 @@ const CustomerDashboard = () => {
 
         {/* Mobile App Credentials */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Mobile App Credentials</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('dashboard.mobileAppCredentials')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-500">User ID</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.userId')}</label>
               <p className="text-gray-900">{customerData?.userId}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-500">Password</label>
+              <label className="text-sm font-medium text-gray-500">{t('dashboard.password')}</label>
               <p className="text-gray-900">{customerData?.password}</p>
             </div>
           </div>
@@ -341,7 +343,7 @@ const CustomerDashboard = () => {
         {/* KYC Documents */}
         {documents && documents.length > 0 && (
           <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">KYC Documents</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('dashboard.kycDocuments')}</h3>
             <div className="space-y-4">
               {documents.map((doc) => (
                 <div key={doc.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
@@ -350,15 +352,15 @@ const CustomerDashboard = () => {
                     <div>
                       <p className="text-sm font-medium text-gray-900">{doc.document_name}</p>
                       <p className="text-xs text-gray-500">
-                        {doc.document_type === 'id_front' && 'Government ID Front'}
-                        {doc.document_type === 'id_back' && 'Government ID Back'}
-                        {doc.document_type === 'selfie' && 'Selfie Photo'}
-                        {doc.document_type === 'head_rotation' && '360° Head Rotation Video'}
+                        {doc.document_type === 'id_front' && t('dashboard.docIdFront')}
+                        {doc.document_type === 'id_back' && t('dashboard.docIdBack')}
+                        {doc.document_type === 'selfie' && t('dashboard.docSelfie')}
+                        {doc.document_type === 'head_rotation' && t('dashboard.docHeadRotation')}
                         {' · '}{doc.document_size}
                       </p>
                     </div>
                   </div>
-                  <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">Uploaded</span>
+                  <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">{t('dashboard.uploaded')}</span>
                 </div>
               ))}
             </div>
@@ -370,7 +372,7 @@ const CustomerDashboard = () => {
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
             <h3 className="text-lg font-semibold text-yellow-900 mb-4 flex items-center">
               <AlertCircle className="w-5 h-5 mr-2" />
-              Important Notice from Admin
+              {t('dashboard.adminNotice')}
             </h3>
             <div className="bg-white rounded-lg p-4 border border-yellow-100">
               <p className="text-gray-800 leading-relaxed">{customerData.adminNotes}</p>
@@ -380,21 +382,21 @@ const CustomerDashboard = () => {
 
         {/* Actions */}
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Actions</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('common.actions')}</h3>
           <div className="flex flex-wrap gap-4">
             <button
-              onClick={() => alert('Download agreement functionality')}
+              onClick={() => alert(t('dashboard.downloadAgreementMsg'))}
               className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
             >
               <Download className="w-4 h-4 mr-2" />
-              <span>Download Agreement</span>
+              <span>{t('dashboard.downloadAgreement')}</span>
             </button>
             <button
               onClick={() => window.print()}
               className="flex items-center space-x-2 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700"
             >
               <FileText className="w-4 h-4 mr-2" />
-              <span>Print Details</span>
+              <span>{t('dashboard.printDetails')}</span>
             </button>
           </div>
         </div>

@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Lock, Eye, EyeOff } from 'lucide-react';
 import { customerLogin } from '../services/edgeFunctionService';
+import { useTranslation } from '../i18n/useTranslation';
 
 const CustomerLogin = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,7 +48,7 @@ const CustomerLogin = () => {
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-gray-900">UpStart Loans</h1>
-          <p className="mt-2 text-gray-600">Customer Portal Login</p>
+          <p className="mt-2 text-gray-600">{t('login.title')}</p>
         </div>
       </div>
 
@@ -61,7 +63,7 @@ const CustomerLogin = () => {
 
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Email Address
+                {t('login.email')}
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -83,7 +85,7 @@ const CustomerLogin = () => {
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
+                {t('login.password')}
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -123,10 +125,10 @@ const CustomerLogin = () => {
                 {loading ? (
                   <div className="flex items-center">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                    Loading your application...
+                    {t('common.loading')}
                   </div>
                 ) : (
-                  'Sign In'
+                  t('login.signIn')
                 )}
               </button>
             </div>
@@ -137,7 +139,7 @@ const CustomerLogin = () => {
                 onClick={() => navigate('/loan-application')}
                 className="text-blue-600 hover:text-blue-500 text-sm"
               >
-                Apply for a new loan
+                {t('login.createAccount')}
               </button>
             </div>
           </form>

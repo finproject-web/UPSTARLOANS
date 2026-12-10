@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Lock, Eye, EyeOff, Shield } from 'lucide-react';
 import { adminLogin } from '../services/edgeFunctionService';
+import { useTranslation } from '../i18n/useTranslation';
 
 const AdminLogin = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,7 +20,7 @@ const AdminLogin = () => {
 
     // Simple validation
     if (!email || !password) {
-      setError('Please fill in all fields');
+      setError(t('admin.fillAllFields'));
       setLoading(false);
       return;
     }
@@ -28,7 +30,7 @@ const AdminLogin = () => {
       const result = await adminLogin(email, password)
 
       if (!result.success) {
-        setError('Invalid admin credentials');
+        setError(t('admin.invalidCredentials'));
         setLoading(false);
         return;
       }
@@ -40,7 +42,7 @@ const AdminLogin = () => {
       // Navigate to admin dashboard
       navigate('/admin-dashboard');
     } catch (err) {
-      setError('Login failed. Please try again.');
+      setError(t('admin.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -54,7 +56,7 @@ const AdminLogin = () => {
             <Shield className="w-12 h-12 text-blue-600 mr-3" />
             <h1 className="text-3xl font-bold text-gray-900">UpStart Loans</h1>
           </div>
-          <p className="mt-2 text-gray-600">Admin Portal Login</p>
+          <p className="mt-2 text-gray-600">{t('admin.portalLogin')}</p>
         </div>
       </div>
 
@@ -69,7 +71,7 @@ const AdminLogin = () => {
 
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Admin Email
+                {t('admin.email')}
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -84,14 +86,14 @@ const AdminLogin = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="appearance-none block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter admin email"
+                  placeholder={t('admin.emailPlaceholder')}
                 />
               </div>
             </div>
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Admin Password
+                {t('admin.password')}
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -106,7 +108,7 @@ const AdminLogin = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="appearance-none block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter admin password"
+                  placeholder={t('admin.passwordPlaceholder')}
                 />
                 <button
                   type="button"
@@ -132,10 +134,10 @@ const AdminLogin = () => {
                 {loading ? (
                   <div className="flex items-center">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                    Signing in...
+                    {t('admin.signingIn')}
                   </div>
                 ) : (
-                  'Admin Sign In'
+                  t('admin.signIn')
                 )}
               </button>
             </div>
@@ -146,7 +148,7 @@ const AdminLogin = () => {
                 onClick={() => navigate('/customer-login')}
                 className="text-blue-600 hover:text-blue-500 text-sm"
               >
-                Customer Portal
+                {t('admin.customerPortal')}
               </button>
               <br />
               <button
@@ -154,7 +156,7 @@ const AdminLogin = () => {
                 onClick={() => navigate('/loan-application')}
                 className="text-blue-600 hover:text-blue-500 text-sm"
               >
-                Apply for a new loan
+                {t('admin.applyNewLoan')}
               </button>
             </div>
           </form>
